@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebration Interactive Invite &amp; 15-Game Party Hub</title>
+<style>
+  :root {
+    --bg: #fdf8f6;
+    --surface: #ffffff;
+    --text: #2a1f2d;
+    --muted: #6e5c72;
+    --accent: #d946ef;
+    --accent-2: #f59e0b;
+    --border: #ecdbe8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  main {
+    max-width: 1120px;
+    margin: 24px auto;
+    padding: 0 18px 60px;
+    display: grid;
+    gap: 22px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #fdf2f8, #fffbeb);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .hero h1 { margin: 8px 0; font-size: 2rem; }
+  .hero .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  button, input, select, textarea {
+    font: inherit;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  button { cursor: pointer; font-weight: 700; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .form-col { display: grid; gap: 10px; }
+  .game-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fffafa;
+  }
+  .game-card h3 { margin: 0; font-size: 0.98rem; }
+  .game-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+  .stage {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fdf4ff;
+    border: 1px dashed var(--accent);
+  }
+  .rsvp-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+  @media print {
+    .no-print, #confettiCanvas { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<header class="no-print">
+  <strong>Celebration Interactive Invite &amp; 15-Game Hub</strong>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="confettiBtn" class="primary" type="button">Launch Confetti</button>
+    <button id="langToggle" type="button">ES / EN</button>
+    <button id="printInviteBtn" type="button">Print Invite</button>
+  </div>
+</header>
+
+<main>
+  <!-- INVITATION HERO -->
+  <section class="hero" id="inviteHero">
+    <span class="badge" id="heroBadge">Bridal Shower</span>
+    <h1 id="heroTitle">You're Invited to Celebrate!</h1>
+    <p id="heroDetails" style="font-size:1.05rem;color:var(--muted);">Saturday, June 14, 2027 • 2:00 PM • Garden Terrace</p>
+    <p id="heroNote" style="max-width:600px;margin:12px auto 0;">Join us for laughter, games, and unforgettable memories.</p>
+  </section>
+
+  <!-- CUSTOMIZER & RSVP -->
+  <section class="grid-2">
+    <div class="card no-print">
+      <h2 id="custTitle">Customize Invitation</h2>
+      <div class="form-col">
+        <select id="eventType">
+          <option value="Bridal Shower">Bridal Shower</option>
+          <option value="Baby Shower">Baby Shower</option>
+          <option value="Birthday Party">Birthday Party</option>
+        </select>
+        <input type="text" id="inpTitle" placeholder="Event Headline" value="You're Invited to Celebrate!">
+        <input type="text" id="inpDetails" placeholder="Date, Time &amp; Venue" value="Saturday, June 14, 2027 • 2:00 PM • Garden Terrace">
+        <textarea id="inpNote" rows="2" placeholder="Personal message...">Join us for laughter, games, and unforgettable memories.</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="rsvpTitle">Interactive RSVP</h2>
+      <div class="form-col no-print">
+        <input type="text" id="rsvpName" placeholder="Your Name">
+        <select id="rsvpStatus">
+          <option value="Going">Joyfully Accepts</option>
+          <option value="Maybe">Maybe</option>
+          <option value="Decline">Regretfully Declines</option>
+        </select>
+        <button id="rsvpSubmit" class="primary" type="button">Send RSVP</button>
+      </div>
+      <div id="rsvpList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- 15-GAME DIGITAL PARTY HUB -->
+  <section class="card">
+    <h2 id="hubTitle">15-Game Digital Party Hub</h2>
+    <p style="color:var(--muted);margin-top:0;">Click any game below to launch its interactive prompt, timer, or scorecard.</p>
+    <div class="grid-3" id="gamesGrid"></div>
+    <div class="stage" id="gameStage">
+      <strong id="stageTitle">Select a game above to play!</strong>
+      <p id="stageBody" style="margin:6px 0 0;">All 15 games run 100% offline with zero external dependencies.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const STORAGE_KEY = "celebration_invite_2027_v1";
+  let lang = "en";
+  let rsvps = [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) rsvps = JSON.parse(saved).rsvps || [];
+  } catch (e) {}
+
+  const GAMES = [
+    { id: 1, name: "1. Celebration Trivia", desc: "Test how well guests know the guest of honor.", prompt: "Q: What is the honoree's favorite comfort food? Award 10 pts for closest answer!" },
+    { id: 2, name: "2. Emoji Pictionary", desc: "Decode movie or song titles from emojis.", prompt: "Decode: 👑🦁🌅 (Answer: The Lion King) — Next: ☕🥐🗼 (Breakfast at Tiffany's)" },
+    { id: 3, name: "3. Party Bingo", desc: "Classic 5x5 mingling bingo.", prompt: "Find someone who: 1) Speaks 2+ languages, 2) Traveled this year, 3) Loves spicy food." },
+    { id: 4, name: "4. Two Truths & a Lie", desc: "Spot the fabricated story.", prompt: "Each guest shares 2 truths and 1 lie. Group votes on the lie!" },
+    { id: 5, name: "5. Guess the Song", desc: "Hum or play 5 seconds of a hit.", prompt: "Round 1: Hum a 2000s pop classic. First table to name artist + title wins." },
+    { id: 6, name: "6. Word Scramble", desc: "Unscramble themed party words.", prompt: "Unscramble: N O I T A R B E L E C -> CELEBRATION!" },
+    { id: 7, name: "7. Who Knows Best?", desc: "Partner/friend compatibility quiz.", prompt: "Ask: Who takes longer to get ready? Both write answers and reveal simultaneously." },
+    { id: 8, name: "8. Price Is Right", desc: "Guess the total of 5 party items.", prompt: "Estimate the combined retail price of 5 mystery items without going over." },
+    { id: 9, name: "9. Photo Scavenger Hunt", desc: "Snap 5 themed moments.", prompt: "Capture: 1) Group selfie, 2) Funniest laugh, 3) Best toast, 4) Confetti shot." },
+    { id: 10, name: "10. Memory Tray", desc: "Recall 12 items after 30 seconds.", prompt: "Study 12 items on screen/tray for 30s, then write down as many as you remember." },
+    { id: 11, name: "11. Would You Rather", desc: "Hilarious party dilemmas.", prompt: "Would you rather: Always have to sing instead of speak OR dance everywhere you walk?" },
+    { id: 12, name: "12. Rapid Charades", desc: "Act it out in 45 seconds.", prompt: "Act out: 'Blowing out 100 birthday candles in a windstorm' — no words!" },
+    { id: 13, name: "13. Future Predictions", desc: "Write a 2028 prediction card.", prompt: "Write one bold, joyful prediction for the honoree's next year." },
+    { id: 14, name: "14. Rapid Fire 5s", desc: "Name 3 things in 5 seconds.", prompt: "Name 3 dessert toppings in 5 seconds! Go!" },
+    { id: 15, name: "15. Spin the Wheel", desc: "Randomize the next mini-challenge.", prompt: "Wheel landed on: Give a 10-second hype speech for the guest of honor!" }
+  ];
+
+  // Confetti Canvas
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function launchConfetti() {
+    const colors = ["#d946ef", "#f59e0b", "#10b981", "#3b82f6", "#f43f5e"];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2 + Math.random() * 4,
+        size: 5 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.y < canvas.height + 20);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 0.08;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  document.getElementById("confettiBtn").addEventListener("click", launchConfetti);
+  document.getElementById("printInviteBtn").addEventListener("click", () => window.print());
+
+  document.getElementById("langToggle").addEventListener("click", () => {
+    lang = lang === "en" ? "es" : "en";
+    document.getElementById("custTitle").textContent = lang === "en" ? "Customize Invitation" : "Personalizar Invitacion";
+    document.getElementById("rsvpTitle").textContent = lang === "en" ? "Interactive RSVP" : "Confirmar Asistencia (RSVP)";
+    document.getElementById("hubTitle").textContent = lang === "en" ? "15-Game Digital Party Hub" : "Centro de 15 Juegos Digitales";
+  });
+
+  // Customizer live sync
+  ["eventType", "inpTitle", "inpDetails", "inpNote"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      document.getElementById("heroBadge").textContent = document.getElementById("eventType").value;
+      document.getElementById("heroTitle").textContent = document.getElementById("inpTitle").value;
+      document.getElementById("heroDetails").textContent = document.getElementById("inpDetails").value;
+      document.getElementById("heroNote").textContent = document.getElementById("inpNote").value;
+    });
+  });
+
+  function renderRsvps() {
+    const list = document.getElementById("rsvpList");
+    list.innerHTML = "";
+    rsvps.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "rsvp-item";
+      const s1 = document.createElement("span");
+      s1.textContent = r.name;
+      const s2 = document.createElement("strong");
+      s2.textContent = r.status;
+      div.append(s1, s2);
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("rsvpSubmit").addEventListener("click", () => {
+    const name = document.getElementById("rsvpName").value.trim();
+    if (!name) return;
+    rsvps.push({ name, status: document.getElementById("rsvpStatus").value });
+    document.getElementById("rsvpName").value = "";
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rsvps })); } catch (e) {}
+    renderRsvps();
+    launchConfetti();
+  });
+
+  // Render 15 games
+  const grid = document.getElementById("gamesGrid");
+  GAMES.forEach(g => {
+    const card = document.createElement("div");
+    card.className = "game-card";
+    const h = document.createElement("h3");
+    h.textContent = g.name;
+    const p = document.createElement("p");
+    p.textContent = g.desc;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Play";
+    btn.addEventListener("click", () => {
+      document.getElementById("stageTitle").textContent = g.name;
+      document.getElementById("stageBody").textContent = g.prompt;
+      launchConfetti();
+    });
+    card.append(h, p, btn);
+    grid.appendChild(card);
+  });
+
+  renderRsvps();
+})();
+</script>
+</body>
+</html>

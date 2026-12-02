@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beauty-Pro Business OS — Offline Salon & Studio Suite</title>
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --surface: #ffffff;
+      --surface-alt: #f4eeea;
+      --ink: #241c1a;
+      --muted: #6e5e59;
+      --accent: #b86b52;
+      --accent-dark: #94513b;
+      --accent-soft: #f3e3dd;
+      --border: #e5d8d2;
+      --success: #2f7a57;
+      --warn: #b26b1b;
+      --danger: #b43c3c;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(36, 28, 26, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+    .card .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field input, .field select, .field textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: #fbeaea; color: var(--danger); border: 1px solid #f2caca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+    .kpi.highlight { background: var(--accent-soft); border-color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #e4f3ec; color: var(--success); }
+    .badge-warn { background: #fdf1e1; color: var(--warn); }
+    .badge-due { background: #fbeaea; color: var(--danger); }
+    .consent-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      font-size: 0.9rem;
+    }
+    .consent-preview h3 { margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+    .sig-line {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .sig-box { border-top: 1px solid var(--ink); padding-top: 6px; font-size: 0.82rem; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    @media print {
+      header, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .consent-preview { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="simolabs-top-bar" style="background:#0f172a;color:#f8fafc;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;border-bottom:1px solid #334155;">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <a href="../" style="color:#94a3b8;text-decoration:none;font-weight:600;">&larr; SimoLabs Demos</a>
+      <span style="color:#475569;">|</span>
+      <span style="font-weight:600;color:#f8fafc;">Beauty-Pro Business OS (EN/ES) &mdash; Live Interactive Preview</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <a href="../storefront/" style="color:#cbd5e1;text-decoration:none;padding:6px 12px;border:1px solid #475569;border-radius:6px;font-size:13px;">Storefront</a>
+      <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" style="background:#ec4899;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;">Buy Full Kit &mdash; $29</a>
+    </div>
+  </div>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">BP</div>
+      <div>
+        <h1 data-i18n="appTitle">Beauty-Pro Business OS</h1>
+        <p data-i18n="appSubtitle">Offline-First Salon, Lash, Brow & Esthetician Suite</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btn-lang-en" class="active" onclick="setLang('en')">EN</button>
+        <button type="button" id="btn-lang-es" onclick="setLang('es')">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="profit" onclick="switchTab('profit')" data-i18n="tabProfit">Profit & Margin</button>
+      <button class="tab-btn" data-tab="intake" onclick="switchTab('intake')" data-i18n="tabIntake">Client Intake & Consent</button>
+      <button class="tab-btn" data-tab="loyalty" onclick="switchTab('loyalty')" data-i18n="tabLoyalty">Loyalty & Rebooking</button>
+      <button class="tab-btn" data-tab="goals" onclick="switchTab('goals')" data-i18n="tabGoals">2027 Revenue Planner</button>
+    </nav>
+
+    <!-- 1. PROFIT & SERVICE MARGIN CALCULATOR -->
+    <section id="panel-profit" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="profitTitle">Salon Profit & Service Margin Calculator</h2>
+          <p class="subtitle" data-i18n="profitSub">Calculate true net profit per appointment, hourly rate, and monthly service contribution.</p>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('lash')" data-i18n="presetLash">Preset: Lash Full Set</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('brow')" data-i18n="presetBrow">Preset: Brow Lamination</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('facial')" data-i18n="presetFacial">Preset: Custom Facial</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblServiceName">Service Name</label>
+              <input id="p-name" type="text" value="Volume Lash Full Set" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblPrice">Service Price ($)</label>
+              <input id="p-price" type="number" min="0" step="1" value="185" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblProductCost">Product Cost ($)</label>
+              <input id="p-product" type="number" min="0" step="0.5" value="14" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblSuppliesCost">Disposables / Supplies ($)</label>
+              <input id="p-supplies" type="number" min="0" step="0.5" value="6" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblLaborCost">Assistant / Commission ($)</label>
+              <input id="p-labor" type="number" min="0" step="1" value="0" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblCardFee">Card Fee (%)</label>
+              <input id="p-fee" type="number" min="0" max="20" step="0.1" value="2.9" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblDuration">Duration (minutes)</label>
+              <input id="p-duration" type="number" min="10" step="5" value="120" oninput="calcProfit()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblMonthlyBookings">Monthly Bookings</label>
+              <input id="p-bookings" type="number" min="0" step="1" value="18" oninput="calcProfit()" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveServiceMenu()" data-i18n="btnSaveService">Save to Service Menu</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="profitResultsTitle">Live Margin Breakdown</h2>
+          <p class="subtitle" data-i18n="profitResultsSub">Updates automatically as you adjust pricing or costs.</p>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label" data-i18n="kpiNetProfit">Net Profit / Service</div>
+              <div class="kpi-val" id="out-net">$0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiMargin">Net Margin %</div>
+              <div class="kpi-val" id="out-margin">0%</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiHourly">Hourly Profit</div>
+              <div class="kpi-val" id="out-hourly">$0.00/hr</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiMonthlyNet">Monthly Net Profit</div>
+              <div class="kpi-val" id="out-monthly">$0.00</div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:20px;font-size:0.98rem;" data-i18n="savedMenuTitle">Saved Service Menu</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thService">Service</th>
+                  <th data-i18n="thPrice">Price</th>
+                  <th data-i18n="thNet">Net</th>
+                  <th data-i18n="thMargin">Margin</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="service-menu-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CLIENT INTAKE & CONSENT FORM GENERATOR -->
+    <section id="panel-intake" class="panel">
+      <div class="grid-2">
+        <div class="card no-print">
+          <h2 data-i18n="intakeTitle">Client Intake & Consent Form Generator</h2>
+          <p class="subtitle" data-i18n="intakeSub">Generate a clean, printable Lash, Brow, or Esthetician consent form.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblStudio">Studio / Salon Name</label>
+              <input id="c-studio" type="text" value="Atelier Lumiere Beauty" oninput="renderConsent()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblPractitioner">Practitioner Name</label>
+              <input id="c-practitioner" type="text" value="Lead Esthetician" oninput="renderConsent()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblClientName">Client Full Name</label>
+              <input id="c-client" type="text" placeholder="Jane Doe" oninput="renderConsent()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblClientPhone">Phone</label>
+              <input id="c-phone" type="text" placeholder="(555) 010-2030" oninput="renderConsent()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblClientEmail">Email</label>
+              <input id="c-email" type="email" placeholder="client@example.com" oninput="renderConsent()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblServiceType">Service Category</label>
+              <select id="c-type" onchange="renderConsent()">
+                <option value="lash">Lash Extensions / Lift</option>
+                <option value="brow">Brow Lamination / Tint</option>
+                <option value="facial">Esthetician Facial / Peel</option>
+                <option value="wax">Waxing / Sugaring</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="lblAllergies">Known Allergies / Sensitivities</label>
+            <input id="c-allergies" type="text" placeholder="Latex, cyanoacrylate, fragrances, etc." oninput="renderConsent()" />
+          </div>
+          <div class="field">
+            <label data-i18n="lblMeds">Retinoids / Accutane / Medications</label>
+            <input id="c-meds" type="text" placeholder="None reported" oninput="renderConsent()" />
+          </div>
+          <div class="field">
+            <label data-i18n="lblPatch">Patch Test Status</label>
+            <select id="c-patch" onchange="renderConsent()">
+              <option value="Completed - No Reaction">Completed - No Reaction</option>
+              <option value="Waived by Client">Waived by Client</option>
+              <option value="Scheduled">Scheduled</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="window.print()" data-i18n="btnPrintPdf">Print / Save as PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="consent-preview" class="consent-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CLIENT LOYALTY & REBOOKING TRACKER -->
+    <section id="panel-loyalty" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="loyaltyTitle">Client Loyalty & Rebooking Tracker</h2>
+          <p class="subtitle" data-i18n="loyaltySub">Track visits, rebooking due dates, and client lifetime value offline.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblClientName">Client Full Name</label>
+              <input id="l-name" type="text" placeholder="Sofia Martinez" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblServiceName">Service</label>
+              <input id="l-service" type="text" placeholder="Lash Fill (2-Week)" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblVisitDate">Last Visit Date</label>
+              <input id="l-date" type="date" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblInterval">Rebook Interval (Weeks)</label>
+              <select id="l-weeks">
+                <option value="2">2 Weeks</option>
+                <option value="3" selected>3 Weeks</option>
+                <option value="4">4 Weeks</option>
+                <option value="6">6 Weeks</option>
+                <option value="8">8 Weeks</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="lblSpend">Visit Spend ($)</label>
+              <input id="l-spend" type="number" min="0" step="1" value="95" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addLoyaltyVisit()" data-i18n="btnAddVisit">Add / Update Client</button>
+            <button class="btn btn-secondary" onclick="exportLoyaltyCSV()" data-i18n="btnExportCsv">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="loyaltyListTitle">Client Rebooking Roster</h2>
+          <div class="field">
+            <input id="l-search" type="text" placeholder="Search client or service..." oninput="renderLoyalty()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thClient">Client</th>
+                  <th data-i18n="thService">Service</th>
+                  <th data-i18n="thNextDue">Next Due</th>
+                  <th data-i18n="thLtv">LTV</th>
+                  <th data-i18n="thStatus">Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="loyalty-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 2027 SALON REVENUE GOAL PLANNER -->
+    <section id="panel-goals" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="goalsTitle">2027 Salon Revenue Goal Planner</h2>
+          <p class="subtitle" data-i18n="goalsSub">Reverse-engineer your 2027 income target into weekly and daily client bookings.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblAnnualGoal">2027 Revenue Goal ($)</label>
+              <input id="g-annual" type="number" min="0" step="1000" value="120000" oninput="calcGoals()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblWeeksYear">Working Weeks / Year</label>
+              <input id="g-weeks" type="number" min="1" max="52" value="48" oninput="calcGoals()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblDaysWeek">Working Days / Week</label>
+              <input id="g-days" type="number" min="1" max="7" value="5" oninput="calcGoals()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblAvgTicket">Average Ticket ($)</label>
+              <input id="g-ticket" type="number" min="1" step="5" value="135" oninput="calcGoals()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblRetailPct">Retail % of Revenue</label>
+              <input id="g-retail" type="number" min="0" max="100" value="12" oninput="calcGoals()" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblOverhead">Monthly Fixed Overhead ($)</label>
+              <input id="g-overhead" type="number" min="0" step="50" value="2200" oninput="calcGoals()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="goalsOutTitle">2027 Execution Targets</h2>
+          <p class="subtitle" data-i18n="goalsOutSub">Your required pace to hit your 2027 goal.</p>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label" data-i18n="kpiMonthlyRev">Monthly Target</div>
+              <div class="kpi-val" id="g-out-monthly">$0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiWeeklyRev">Weekly Target</div>
+              <div class="kpi-val" id="g-out-weekly">$0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiDailyRev">Daily Target</div>
+              <div class="kpi-val" id="g-out-daily">$0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiClientsWeek">Clients / Week</div>
+              <div class="kpi-val" id="g-out-cweek">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" data-i18n="kpiClientsDay">Clients / Day</div>
+              <div class="kpi-val" id="g-out-cday">0</div>
+            </div>
+            <div class="kpi highlight">
+              <div class="kpi-label" data-i18n="kpiEstNet">Est. Annual Net</div>
+              <div class="kpi-val" id="g-out-net">$0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      en: {
+        appTitle: "Beauty-Pro Business OS",
+        appSubtitle: "Offline-First Salon, Lash, Brow & Esthetician Suite",
+        tabProfit: "Profit & Margin",
+        tabIntake: "Client Intake & Consent",
+        tabLoyalty: "Loyalty & Rebooking",
+        tabGoals: "2027 Revenue Planner",
+        profitTitle: "Salon Profit & Service Margin Calculator",
+        profitSub: "Calculate true net profit per appointment, hourly rate, and monthly service contribution.",
+        presetLash: "Preset: Lash Full Set",
+        presetBrow: "Preset: Brow Lamination",
+        presetFacial: "Preset: Custom Facial",
+        lblServiceName: "Service Name",
+        lblPrice: "Service Price ($)",
+        lblProductCost: "Product Cost ($)",
+        lblSuppliesCost: "Disposables / Supplies ($)",
+        lblLaborCost: "Assistant / Commission ($)",
+        lblCardFee: "Card Fee (%)",
+        lblDuration: "Duration (minutes)",
+        lblMonthlyBookings: "Monthly Bookings",
+        btnSaveService: "Save to Service Menu",
+        profitResultsTitle: "Live Margin Breakdown",
+        profitResultsSub: "Updates automatically as you adjust pricing or costs.",
+        kpiNetProfit: "Net Profit / Service",
+        kpiMargin: "Net Margin %",
+        kpiHourly: "Hourly Profit",
+        kpiMonthlyNet: "Monthly Net Profit",
+        savedMenuTitle: "Saved Service Menu",
+        thService: "Service",
+        thPrice: "Price",
+        thNet: "Net",
+        thMargin: "Margin",
+        intakeTitle: "Client Intake & Consent Form Generator",
+        intakeSub: "Generate a clean, printable Lash, Brow, or Esthetician consent form.",
+        lblStudio: "Studio / Salon Name",
+        lblPractitioner: "Practitioner Name",
+        lblClientName: "Client Full Name",
+        lblClientPhone: "Phone",
+        lblClientEmail: "Email",
+        lblServiceType: "Service Category",
+        lblAllergies: "Known Allergies / Sensitivities",
+        lblMeds: "Retinoids / Accutane / Medications",
+        lblPatch: "Patch Test Status",
+        btnPrintPdf: "Print / Save as PDF",
+        loyaltyTitle: "Client Loyalty & Rebooking Tracker",
+        loyaltySub: "Track visits, rebooking due dates, and client lifetime value offline.",
+        lblVisitDate: "Last Visit Date",
+        lblInterval: "Rebook Interval (Weeks)",
+        lblSpend: "Visit Spend ($)",
+        btnAddVisit: "Add / Update Client",
+        btnExportCsv: "Export CSV",
+        loyaltyListTitle: "Client Rebooking Roster",
+        thClient: "Client",
+        thNextDue: "Next Due",
+        thLtv: "LTV",
+        thStatus: "Status",
+        goalsTitle: "2027 Salon Revenue Goal Planner",
+        goalsSub: "Reverse-engineer your 2027 income target into weekly and daily client bookings.",
+        lblAnnualGoal: "2027 Revenue Goal ($)",
+        lblWeeksYear: "Working Weeks / Year",
+        lblDaysWeek: "Working Days / Week",
+        lblAvgTicket: "Average Ticket ($)",
+        lblRetailPct: "Retail % of Revenue",
+        lblOverhead: "Monthly Fixed Overhead ($)",
+        goalsOutTitle: "2027 Execution Targets",
+        goalsOutSub: "Your required pace to hit your 2027 goal.",
+        kpiMonthlyRev: "Monthly Target",
+        kpiWeeklyRev: "Weekly Target",
+        kpiDailyRev: "Daily Target",
+        kpiClientsWeek: "Clients / Week",
+        kpiClientsDay: "Clients / Day",
+        kpiEstNet: "Est. Annual Net"
+      },
+      es: {
+        appTitle: "Beauty-Pro Business OS",
+        appSubtitle: "Suite Offline para Salones, Pestañas, Cejas y Estética",
+        tabProfit: "Ganancia y Margen",
+        tabIntake: "Ficha y Consentimiento",
+        tabLoyalty: "Fidelidad y Citas",
+        tabGoals: "Meta Ingresos 2027",
+        profitTitle: "Calculadora de Ganancia y Margen por Servicio",
+        profitSub: "Calcula la ganancia neta por cita, tarifa por hora y aporte mensual.",
+        presetLash: "Ejemplo: Set Pestañas",
+        presetBrow: "Ejemplo: Laminado Cejas",
+        presetFacial: "Ejemplo: Facial",
+        lblServiceName: "Nombre del Servicio",
+        lblPrice: "Precio del Servicio ($)",
+        lblProductCost: "Costo de Producto ($)",
+        lblSuppliesCost: "Desechables / Insumos ($)",
+        lblLaborCost: "Asistente / Comisión ($)",
+        lblCardFee: "Comisión Tarjeta (%)",
+        lblDuration: "Duración (minutos)",
+        lblMonthlyBookings: "Citas al Mes",
+        btnSaveService: "Guardar en Menú",
+        profitResultsTitle: "Desglose de Margen en Vivo",
+        profitResultsSub: "Se actualiza automáticamente al ajustar precios o costos.",
+        kpiNetProfit: "Ganancia Neta / Cita",
+        kpiMargin: "Margen Neto %",
+        kpiHourly: "Ganancia por Hora",
+        kpiMonthlyNet: "Ganancia Neta Mensual",
+        savedMenuTitle: "Menú de Servicios Guardado",
+        thService: "Servicio",
+        thPrice: "Precio",
+        thNet: "Neto",
+        thMargin: "Margen",
+        intakeTitle: "Generador de Ficha y Consentimiento",
+        intakeSub: "Genera un formulario imprimible para Pestañas, Cejas o Estética.",
+        lblStudio: "Nombre del Estudio / Salón",
+        lblPractitioner: "Nombre de la Especialista",
+        lblClientName: "Nombre Completo del Cliente",
+        lblClientPhone: "Teléfono",
+        lblClientEmail: "Correo Electrónico",
+        lblServiceType: "Categoría de Servicio",
+        lblAllergies: "Alergias / Sensibilidades",
+        lblMeds: "Retinoides / Accutane / Medicamentos",
+        lblPatch: "Prueba de Parche",
+        btnPrintPdf: "Imprimir / Guardar PDF",
+        loyaltyTitle: "Control de Fidelidad y Reagendamiento",
+        loyaltySub: "Registra visitas, fechas de retorno y valor de vida del cliente sin internet.",
+        lblVisitDate: "Fecha Última Visita",
+        lblInterval: "Intervalo de Retorno (Semanas)",
+        lblSpend: "Gasto en Visita ($)",
+        btnAddVisit: "Agregar / Actualizar Cliente",
+        btnExportCsv: "Exportar CSV",
+        loyaltyListTitle: "Lista de Clientes y Retorno",
+        thClient: "Cliente",
+        thNextDue: "Próxima Cita",
+        thLtv: "LTV",
+        thStatus: "Estado",
+        goalsTitle: "Planificador de Metas de Ingresos 2027",
+        goalsSub: "Convierte tu meta anual 2027 en citas semanales y diarias.",
+        lblAnnualGoal: "Meta Anual 2027 ($)",
+        lblWeeksYear: "Semanas Laborales / Año",
+        lblDaysWeek: "Días Laborales / Semana",
+        lblAvgTicket: "Ticket Promedio ($)",
+        lblRetailPct: "% Venta de Productos",
+        lblOverhead: "Gastos Fijos Mensuales ($)",
+        goalsOutTitle: "Metas de Ejecución 2027",
+        goalsOutSub: "El ritmo necesario para alcanzar tu meta 2027.",
+        kpiMonthlyRev: "Meta Mensual",
+        kpiWeeklyRev: "Meta Semanal",
+        kpiDailyRev: "Meta Diaria",
+        kpiClientsWeek: "Clientes / Semana",
+        kpiClientsDay: "Clientes / Día",
+        kpiEstNet: "Neto Anual Est."
+      }
+    };
+
+    let currentLang = localStorage.getItem("bp_lang") || "en";
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("bp_lang", lang);
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-lang-es").classList.toggle("active", lang === "es");
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang] && I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+      renderConsent();
+      renderLoyalty();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabId));
+    }
+
+    function loadPreset(type) {
+      const presets = {
+        lash: { name: "Volume Lash Full Set", price: 185, product: 14, supplies: 6, labor: 0, fee: 2.9, duration: 120, bookings: 18 },
+        brow: { name: "Brow Lamination & Tint", price: 95, product: 8, supplies: 4, labor: 0, fee: 2.9, duration: 50, bookings: 24 },
+        facial: { name: "Custom Glow Facial", price: 140, product: 16, supplies: 5, labor: 0, fee: 2.9, duration: 60, bookings: 20 }
+      };
+      const p = presets[type];
+      if (!p) return;
+      document.getElementById("p-name").value = p.name;
+      document.getElementById("p-price").value = p.price;
+      document.getElementById("p-product").value = p.product;
+      document.getElementById("p-supplies").value = p.supplies;
+      document.getElementById("p-labor").value = p.labor;
+      document.getElementById("p-fee").value = p.fee;
+      document.getElementById("p-duration").value = p.duration;
+      document.getElementById("p-bookings").value = p.bookings;
+      calcProfit();
+    }
+
+    function getProfitData() {
+      const name = document.getElementById("p-name").value.trim() || "Service";
+      const price = parseFloat(document.getElementById("p-price").value) || 0;
+      const product = parseFloat(document.getElementById("p-product").value) || 0;
+      const supplies = parseFloat(document.getElementById("p-supplies").value) || 0;
+      const labor = parseFloat(document.getElementById("p-labor").value) || 0;
+      const feePct = parseFloat(document.getElementById("p-fee").value) || 0;
+      const duration = Math.max(1, parseFloat(document.getElementById("p-duration").value) || 60);
+      const bookings = parseFloat(document.getElementById("p-bookings").value) || 0;
+      const cardFee = price * (feePct / 100);
+      const net = price - product - supplies - labor - cardFee;
+      const margin = price > 0 ? (net / price) * 100 : 0;
+      const hourly = net / (duration / 60);
+      const monthly = net * bookings;
+      return { name, price, net, margin, hourly, monthly };
+    }
+
+    function calcProfit() {
+      const d = getProfitData();
+      document.getElementById("out-net").textContent = "$" + d.net.toFixed(2);
+      document.getElementById("out-margin").textContent = d.margin.toFixed(1) + "%";
+      document.getElementById("out-hourly").textContent = "$" + d.hourly.toFixed(2) + "/hr";
+      document.getElementById("out-monthly").textContent = "$" + d.monthly.toFixed(2);
+    }
+
+    function saveServiceMenu() {
+      const d = getProfitData();
+      const menu = JSON.parse(localStorage.getItem("bp_menu") || "[]");
+      menu.push({ id: Date.now(), name: d.name, price: d.price, net: d.net, margin: d.margin });
+      localStorage.setItem("bp_menu", JSON.stringify(menu));
+      renderServiceMenu();
+    }
+
+    function deleteServiceMenu(id) {
+      const menu = JSON.parse(localStorage.getItem("bp_menu") || "[]").filter(x => x.id !== id);
+      localStorage.setItem("bp_menu", JSON.stringify(menu));
+      renderServiceMenu();
+    }
+
+    function renderServiceMenu() {
+      const menu = JSON.parse(localStorage.getItem("bp_menu") || "[]");
+      const tbody = document.getElementById("service-menu-body");
+      tbody.innerHTML = menu.map(item => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>$${Number(item.price).toFixed(2)}</td>
+          <td>$${Number(item.net).toFixed(2)}</td>
+          <td>${Number(item.margin).toFixed(1)}%</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteServiceMenu(${item.id})">×</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderConsent() {
+      const studio = document.getElementById("c-studio").value || "Beauty Studio";
+      const practitioner = document.getElementById("c-practitioner").value || "Practitioner";
+      const client = document.getElementById("c-client").value || "______________________";
+      const phone = document.getElementById("c-phone").value || "________________";
+      const email = document.getElementById("c-email").value || "________________";
+      const type = document.getElementById("c-type").value;
+      const allergies = document.getElementById("c-allergies").value || "None reported";
+      const meds = document.getElementById("c-meds").value || "None reported";
+      const patch = document.getElementById("c-patch").value;
+
+      const isEs = currentLang === "es";
+      const title = isEs ? "Formulario de Admisión y Consentimiento" : "Client Intake & Informed Consent";
+      const serviceLabels = {
+        lash: isEs ? "Extensiones / Lifting de Pestañas" : "Lash Extensions / Lash Lift",
+        brow: isEs ? "Laminado / Tinte de Cejas" : "Brow Lamination / Tint",
+        facial: isEs ? "Facial / Peeling Estético" : "Esthetician Facial / Chemical Peel",
+        wax: isEs ? "Depilación con Cera / Sugaring" : "Waxing / Sugaring"
+      };
+      const consentText = isEs
+        ? "Confirmo que la información médica proporcionada es verídica. Entiendo los posibles riesgos (enrojecimiento temporal, sensibilidad o reacción alérgica) y autorizo al profesional a realizar el servicio seleccionado."
+        : "I confirm that the health and allergy information provided above is accurate. I understand the potential risks (temporary redness, sensitivity, or allergic reaction) and consent to the selected treatment.";
+
+      document.getElementById("consent-preview").innerHTML = `
+        <h3>${escapeHtml(studio)} — ${title}</h3>
+        <p><strong>${isEs ? "Especialista" : "Practitioner"}:</strong> ${escapeHtml(practitioner)} &nbsp;|&nbsp; <strong>${isEs ? "Servicio" : "Service"}:</strong> ${serviceLabels[type]}</p>
+        <p><strong>${isEs ? "Cliente" : "Client"}:</strong> ${escapeHtml(client)} &nbsp;|&nbsp; <strong>${isEs ? "Tel" : "Phone"}:</strong> ${escapeHtml(phone)} &nbsp;|&nbsp; <strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>${isEs ? "Alergias" : "Allergies"}:</strong> ${escapeHtml(allergies)}</p>
+        <p><strong>${isEs ? "Medicamentos / Retinoides" : "Medications / Retinoids"}:</strong> ${escapeHtml(meds)}</p>
+        <p><strong>${isEs ? "Prueba de Parche" : "Patch Test"}:</strong> ${escapeHtml(patch)}</p>
+        <p style="margin-top:14px;">${consentText}</p>
+        <div class="sig-line">
+          <div class="sig-box">${isEs ? "Firma del Cliente" : "Client Signature"}</div>
+          <div class="sig-box">${isEs ? "Fecha" : "Date"}</div>
+        </div>
+      `;
+    }
+
+    function addLoyaltyVisit() {
+      const name = document.getElementById("l-name").value.trim();
+      const service = document.getElementById("l-service").value.trim() || "Beauty Service";
+      const dateStr = document.getElementById("l-date").value || new Date().toISOString().slice(0, 10);
+      const weeks = parseInt(document.getElementById("l-weeks").value, 10) || 3;
+      const spend = parseFloat(document.getElementById("l-spend").value) || 0;
+      if (!name) return;
+
+      const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]");
+      const existing = list.find(c => c.name.toLowerCase() === name.toLowerCase());
+      const nextDate = new Date(dateStr + "T00:00:00");
+      nextDate.setDate(nextDate.getDate() + weeks * 7);
+      const nextDue = nextDate.toISOString().slice(0, 10);
+
+      if (existing) {
+        existing.service = service;
+        existing.lastVisit = dateStr;
+        existing.nextDue = nextDue;
+        existing.ltv = (existing.ltv || 0) + spend;
+        existing.visits = (existing.visits || 1) + 1;
+      } else {
+        list.push({ id: Date.now(), name, service, lastVisit: dateStr, nextDue, ltv: spend, visits: 1 });
+      }
+      localStorage.setItem("bp_loyalty", JSON.stringify(list));
+      document.getElementById("l-name").value = "";
+      renderLoyalty();
+    }
+
+    function deleteLoyalty(id) {
+      const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]").filter(x => x.id !== id);
+      localStorage.setItem("bp_loyalty", JSON.stringify(list));
+      renderLoyalty();
+    }
+
+    function renderLoyalty() {
+      const q = (document.getElementById("l-search").value || "").toLowerCase();
+      const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]")
+        .filter(c => c.name.toLowerCase().includes(q) || c.service.toLowerCase().includes(q));
+      const today = new Date().toISOString().slice(0, 10);
+      const tbody = document.getElementById("loyalty-body");
+      tbody.innerHTML = list.map(c => {
+        const isDue = c.nextDue <= today;
+        const badgeClass = isDue ? "badge-due" : "badge-ok";
+        const statusText = isDue ? (currentLang === "es" ? "Vencida" : "Due") : (currentLang === "es" ? "Al día" : "Active");
+        return `
+          <tr>
+            <td>${escapeHtml(c.name)} (${c.visits || 1})</td>
+            <td>${escapeHtml(c.service)}</td>
+            <td>${c.nextDue}</td>
+            <td>$${Number(c.ltv).toFixed(2)}</td>
+            <td><span class="badge ${badgeClass}">${statusText}</span></td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteLoyalty(${c.id})">×</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportLoyaltyCSV() {
+      const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]");
+      const rows = [["Client", "Service", "LastVisit", "NextDue", "Visits", "LTV"]];
+      list.forEach(c => rows.push([c.name, c.service, c.lastVisit, c.nextDue, c.visits || 1, Number(c.ltv).toFixed(2)]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "beauty-pro-clients.csv";
+      a.click();
+    }
+
+    function calcGoals() {
+      const annual = parseFloat(document.getElementById("g-annual").value) || 0;
+      const weeks = Math.max(1, parseFloat(document.getElementById("g-weeks").value) || 48);
+      const days = Math.max(1, parseFloat(document.getElementById("g-days").value) || 5);
+      const ticket = Math.max(1, parseFloat(document.getElementById("g-ticket").value) || 100);
+      const retailPct = parseFloat(document.getElementById("g-retail").value) || 0;
+      const overhead = parseFloat(document.getElementById("g-overhead").value) || 0;
+
+      const monthly = annual / 12;
+      const weekly = annual / weeks;
+      const daily = weekly / days;
+      const serviceShare = Math.max(0.1, 1 - retailPct / 100);
+      const clientsWeek = (weekly * serviceShare) / ticket;
+      const clientsDay = clientsWeek / days;
+      const estNet = annual - overhead * 12;
+
+      document.getElementById("g-out-monthly").textContent = "$" + Math.round(monthly).toLocaleString();
+      document.getElementById("g-out-weekly").textContent = "$" + Math.round(weekly).toLocaleString();
+      document.getElementById("g-out-daily").textContent = "$" + Math.round(daily).toLocaleString();
+      document.getElementById("g-out-cweek").textContent = clientsWeek.toFixed(1);
+      document.getElementById("g-out-cday").textContent = clientsDay.toFixed(1);
+      document.getElementById("g-out-net").textContent = "$" + Math.round(estNet).toLocaleString();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    document.getElementById("l-date").value = new Date().toISOString().slice(0, 10);
+    setLang(currentLang);
+    calcProfit();
+    renderServiceMenu();
+    renderConsent();
+    renderLoyalty();
+    calcGoals();
+  </script>
+</body>
+</html>

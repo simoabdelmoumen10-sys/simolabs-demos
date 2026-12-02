@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 Bilingual ADHD Energy Planner &amp; Cashflow Tracker</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --text: #1b2234;
+    --muted: #5c667e;
+    --border: #dce1ee;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --high: #059669;
+    --high-bg: #ecfdf5;
+    --med: #d97706;
+    --med-bg: #fffbeb;
+    --low: #2563eb;
+    --low-bg: #eff6ff;
+    --rest: #7c3aed;
+    --rest-bg: #f5f3ff;
+    --danger: #dc2626;
+    --radius: 12px;
+    --shadow: 0 4px 16px rgba(27, 34, 52, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; }
+  .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input {
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { background: var(--surface-2); }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 20px 48px;
+    display: grid;
+    gap: 20px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .cal-head {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+  .cal-cell {
+    min-height: 78px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cal-cell.empty { background: var(--surface-2); cursor: default; opacity: 0.45; }
+  .cal-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .cal-num { font-size: 0.8rem; font-weight: 700; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .e-high { background: var(--high-bg); color: var(--high); }
+  .e-med { background: var(--med-bg); color: var(--med); }
+  .e-low { background: var(--low-bg); color: var(--low); }
+  .e-rest { background: var(--rest-bg); color: var(--rest); }
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .task-row.done { opacity: 0.6; text-decoration: line-through; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .form-row input[type="text"], .form-row input[type="number"] { flex: 1 1 180px; }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+  .hidden { display: none !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+  @media print {
+    header .toolbar, .no-print { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div id="simolabs-top-bar" style="background:#0f172a;color:#f8fafc;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;border-bottom:1px solid #334155;">
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <a href="../" style="color:#94a3b8;text-decoration:none;font-weight:600;">&larr; SimoLabs Demos</a>
+    <span style="color:#475569;">|</span>
+    <span style="font-weight:600;color:#f8fafc;">2027 Bilingual Planner &amp; Celebration Kit (EN/ES)</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <a href="celebration.html" style="color:#fde047;text-decoration:none;padding:6px 12px;border:1px solid #ca8a04;border-radius:6px;font-weight:600;font-size:13px;">Open Celebration Invite Demo &rarr;</a>
+    <a href="../storefront/" style="color:#cbd5e1;text-decoration:none;padding:6px 12px;border:1px solid #475569;border-radius:6px;font-size:13px;">Storefront</a>
+    <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" style="background:#6366f1;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;">Buy Bundle &mdash; $19</a>
+  </div>
+</div>
+<header>
+  <div class="brand">
+    <h1 id="appTitle">2027 Bilingual ADHD Energy Planner</h1>
+    <p id="appSub">Energy-based planning, dopamine wins &amp; cashflow tracker (2027)</p>
+  </div>
+  <div class="toolbar">
+    <button id="langBtn" type="button">ES / EN</button>
+    <button id="exportJsonBtn" type="button">Export JSON</button>
+    <button id="exportCsvBtn" type="button">Export CSV</button>
+    <button id="printBtn" class="primary" type="button">Print / PDF</button>
+  </div>
+</header>
+
+<main>
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="weekly" type="button" id="tabWeekly">Weekly &amp; Daily</button>
+    <button class="tab-btn" data-tab="monthly" type="button" id="tabMonthly">Monthly 2027</button>
+    <button class="tab-btn" data-tab="quarterly" type="button" id="tabQuarterly">Quarterly 2027</button>
+    <button class="tab-btn" data-tab="cashflow" type="button" id="tabCashflow">Cashflow Tracker</button>
+  </div>
+
+  <!-- WEEKLY & DAILY VIEW -->
+  <section id="view-weekly" class="view-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2 id="energyCheckTitle">Today's Energy &amp; Focus</h2>
+        <div class="form-row">
+          <label for="activeDateInput" id="dateLbl">Date (2027):</label>
+          <input type="date" id="activeDateInput" min="2027-01-01" max="2027-12-31" value="2027-01-04">
+        </div>
+        <div class="form-row">
+          <select id="currentEnergy">
+            <option value="high">High Energy / Alta Energia</option>
+            <option value="med">Medium Energy / Energia Media</option>
+            <option value="low">Low Energy / Baja Energia</option>
+            <option value="rest">Recharge / Descanso</option>
+          </select>
+          <button id="timerBtn" type="button">Start 25m Focus</button>
+          <span id="timerDisplay" style="font-weight:700;padding:6px 10px;">25:00</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="taskInput" placeholder="Add an energy-matched task...">
+          <select id="taskEnergy">
+            <option value="high">High</option>
+            <option value="med">Medium</option>
+            <option value="low">Low</option>
+            <option value="rest">Recharge</option>
+          </select>
+          <button id="addTaskBtn" class="primary" type="button">Add</button>
+        </div>
+        <div id="taskList"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="brainDumpTitle">ADHD Brain Dump &amp; Dopamine Wins</h2>
+        <p id="brainDumpHint" style="font-size:0.85rem;color:var(--muted);margin-top:0;">Capture racing thoughts without losing focus. Auto-saved locally.</p>
+        <textarea id="brainDump" rows="6" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font:inherit;"></textarea>
+        <div style="margin-top:14px;">
+          <strong id="winsTitle">Dopamine Wins</strong>
+          <div class="form-row" style="margin-top:8px;">
+            <input type="text" id="winInput" placeholder="Log a small win...">
+            <button id="addWinBtn" type="button">Log Win</button>
+          </div>
+          <ul id="winList" style="padding-left:18px;margin:0;"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONTHLY VIEW -->
+  <section id="view-monthly" class="view-panel hidden">
+    <div class="card">
+      <div class="form-row" style="justify-content:space-between;align-items:center;">
+        <h2 id="monthlyTitle" style="margin:0;">2027 Monthly Calendar</h2>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="cal-grid" id="calHead"></div>
+      <div class="cal-grid" id="calBody"></div>
+    </div>
+  </section>
+
+  <!-- QUARTERLY VIEW -->
+  <section id="view-quarterly" class="view-panel hidden">
+    <div class="grid-4" id="quarterGrid"></div>
+  </section>
+
+  <!-- CASHFLOW VIEW -->
+  <section id="view-cashflow" class="view-panel hidden">
+    <div class="card">
+      <h2 id="cashflowTitle">2027 Cashflow Tracker</h2>
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat-box"><div class="stat-label" id="lblIncome">Total Income</div><div class="stat-val" id="valIncome">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label" id="lblExpense">Total Expenses</div><div class="stat-val" id="valExpense">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label" id="lblNet">Net Balance</div><div class="stat-val" id="valNet">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label" id="lblCount">Entries</div><div class="stat-val" id="valCount">0</div></div>
+      </div>
+      <div class="form-row">
+        <input type="date" id="cfDate" min="2027-01-01" max="2027-12-31" value="2027-01-04">
+        <select id="cfType">
+          <option value="income">Income / Ingreso</option>
+          <option value="expense">Expense / Gasto</option>
+        </select>
+        <input type="text" id="cfDesc" placeholder="Description...">
+        <input type="number" id="cfAmount" step="0.01" min="0" placeholder="0.00">
+        <button id="addCfBtn" class="primary" type="button">Add Entry</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th id="thDate">Date</th>
+            <th id="thType">Type</th>
+            <th id="thDesc">Description</th>
+            <th id="thAmt">Amount</th>
+            <th class="no-print"></th>
+          </tr>
+        </thead>
+        <tbody id="cfBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const STORAGE_KEY = "adhd_planner_2027_v1";
+  const I18N = {
+    en: {
+      appTitle: "2027 Bilingual ADHD Energy Planner",
+      appSub: "Energy-based planning, dopamine wins & cashflow tracker (2027)",
+      tabWeekly: "Weekly & Daily",
+      tabMonthly: "Monthly 2027",
+      tabQuarterly: "Quarterly 2027",
+      tabCashflow: "Cashflow Tracker",
+      energyCheckTitle: "Today's Energy & Focus",
+      dateLbl: "Date (2027):",
+      brainDumpTitle: "ADHD Brain Dump & Dopamine Wins",
+      brainDumpHint: "Capture racing thoughts without losing focus. Auto-saved locally.",
+      winsTitle: "Dopamine Wins",
+      monthlyTitle: "2027 Monthly Calendar",
+      cashflowTitle: "2027 Cashflow Tracker",
+      lblIncome: "Total Income",
+      lblExpense: "Total Expenses",
+      lblNet: "Net Balance",
+      lblCount: "Entries",
+      months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+      days: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+      quarters: ["Q1 (Jan-Mar 2027)","Q2 (Apr-Jun 2027)","Q3 (Jul-Sep 2027)","Q4 (Oct-Dec 2027)"]
+    },
+    es: {
+      appTitle: "Planificador TDAH Bilingue 2027",
+      appSub: "Planificacion por energia, logros de dopamina y flujo de caja (2027)",
+      tabWeekly: "Semanal y Diario",
+      tabMonthly: "Mensual 2027",
+      tabQuarterly: "Trimestral 2027",
+      tabCashflow: "Flujo de Caja",
+      energyCheckTitle: "Energia y Enfoque de Hoy",
+      dateLbl: "Fecha (2027):",
+      brainDumpTitle: "Vaciado Mental TDAH y Logros",
+      brainDumpHint: "Captura ideas rapidas sin perder el enfoque. Guardado local automatico.",
+      winsTitle: "Logros de Dopamina",
+      monthlyTitle: "Calendario Mensual 2027",
+      cashflowTitle: "Control de Flujo de Caja 2027",
+      lblIncome: "Ingresos Totales",
+      lblExpense: "Gastos Totales",
+      lblNet: "Balance Neto",
+      lblCount: "Registros",
+      months: ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],
+      days: ["Dom","Lun","Mar","Mie","Jue","Vie","Sab"],
+      quarters: ["T1 (Ene-Mar 2027)","T2 (Abr-Jun 2027)","T3 (Jul-Sep 2027)","T4 (Oct-Dic 2027)"]
+    }
+  };
+
+  let state = loadState();
+  let timerInterval = null;
+  let secondsLeft = 25 * 60;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      lang: "en",
+      activeDate: "2027-01-04",
+      tasks: [],
+      wins: [],
+      brainDump: "",
+      quarters: { Q1: "", Q2: "", Q3: "", Q4: "" },
+      cashflow: []
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function applyLang() {
+    const t = I18N[state.lang];
+    ["appTitle","appSub","tabWeekly","tabMonthly","tabQuarterly","tabCashflow",
+     "energyCheckTitle","dateLbl","brainDumpTitle","brainDumpHint","winsTitle",
+     "monthlyTitle","cashflowTitle","lblIncome","lblExpense","lblNet","lblCount"
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    renderMonthSelect();
+    renderCalendar();
+    renderQuarters();
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    const filtered = state.tasks.filter(t => t.date === state.activeDate);
+    filtered.forEach(task => {
+      const row = document.createElement("div");
+      row.className = "task-row" + (task.done ? " done" : "");
+      const left = document.createElement("div");
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = task.done;
+      chk.addEventListener("change", () => {
+        task.done = chk.checked;
+        saveState();
+        renderTasks();
+      });
+      const span = document.createElement("span");
+      span.textContent = " " + task.text + " ";
+      const pill = document.createElement("span");
+      pill.className = "pill e-" + task.energy;
+      pill.textContent = task.energy.toUpperCase();
+      left.append(chk, span, pill);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        state.tasks = state.tasks.filter(x => x.id !== task.id);
+        saveState();
+        renderTasks();
+        renderCalendar();
+      });
+      row.append(left, del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderWins() {
+    const ul = document.getElementById("winList");
+    ul.innerHTML = "";
+    state.wins.slice(-10).forEach(w => {
+      const li = document.createElement("li");
+      li.textContent = w;
+      ul.appendChild(li);
+    });
+  }
+
+  function renderMonthSelect() {
+    const sel = document.getElementById("monthSelect");
+    const cur = sel.value || "0";
+    sel.innerHTML = "";
+    I18N[state.lang].months.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = m + " 2027";
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  }
+
+  function renderCalendar() {
+    const m = parseInt(document.getElementById("monthSelect").value || "0", 10);
+    const head = document.getElementById("calHead");
+    const body = document.getElementById("calBody");
+    head.innerHTML = "";
+    body.innerHTML = "";
+    I18N[state.lang].days.forEach(d => {
+      const div = document.createElement("div");
+      div.className = "cal-head";
+      div.textContent = d;
+      head.appendChild(div);
+    });
+    const firstDay = new Date(2027, m, 1).getDay();
+    const daysInMonth = new Date(2027, m + 1, 0).getDate();
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      body.appendChild(empty);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = "2027-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      const cell = document.createElement("div");
+      cell.className = "cal-cell" + (iso === state.activeDate ? " selected" : "");
+      const num = document.createElement("div");
+      num.className = "cal-num";
+      num.textContent = String(d);
+      cell.appendChild(num);
+      const count = state.tasks.filter(t => t.date === iso).length;
+      if (count > 0) {
+        const badge = document.createElement("span");
+        badge.className = "pill e-low";
+        badge.textContent = count + " tasks";
+        cell.appendChild(badge);
+      }
+      cell.addEventListener("click", () => {
+        state.activeDate = iso;
+        document.getElementById("activeDateInput").value = iso;
+        saveState();
+        renderCalendar();
+        renderTasks();
+      });
+      body.appendChild(cell);
+    }
+  }
+
+  function renderQuarters() {
+    const grid = document.getElementById("quarterGrid");
+    grid.innerHTML = "";
+    ["Q1","Q2","Q3","Q4"].forEach((q, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const h = document.createElement("h2");
+      h.textContent = I18N[state.lang].quarters[idx];
+      const ta = document.createElement("textarea");
+      ta.rows = 6;
+      ta.style.cssText = "width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);font:inherit;";
+      ta.value = state.quarters[q] || "";
+      ta.addEventListener("input", () => {
+        state.quarters[q] = ta.value;
+        saveState();
+      });
+      card.append(h, ta);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderCashflow() {
+    const tbody = document.getElementById("cfBody");
+    tbody.innerHTML = "";
+    let inc = 0, exp = 0;
+    state.cashflow.forEach(item => {
+      if (item.type === "income") inc += item.amount;
+      else exp += item.amount;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${item.date}</td><td>${item.type}</td><td>${escapeHtml(item.desc)}</td><td>$${item.amount.toFixed(2)}</td>`;
+      const tdDel = document.createElement("td");
+      tdDel.className = "no-print";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "×";
+      btn.addEventListener("click", () => {
+        state.cashflow = state.cashflow.filter(x => x.id !== item.id);
+        saveState();
+        renderCashflow();
+      });
+      tdDel.appendChild(btn);
+      tr.appendChild(tdDel);
+      tbody.appendChild(tr);
+    });
+    document.getElementById("valIncome").textContent = "$" + inc.toFixed(2);
+    document.getElementById("valExpense").textContent = "$" + exp.toFixed(2);
+    document.getElementById("valNet").textContent = "$" + (inc - exp).toFixed(2);
+    document.getElementById("valCount").textContent = String(state.cashflow.length);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Event wiring
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "en" ? "es" : "en";
+    saveState();
+    applyLang();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("view-" + tab).classList.remove("hidden");
+    });
+  });
+
+  document.getElementById("activeDateInput").addEventListener("change", e => {
+    state.activeDate = e.target.value;
+    saveState();
+    renderTasks();
+    renderCalendar();
+  });
+
+  document.getElementById("addTaskBtn").addEventListener("click", () => {
+    const inp = document.getElementById("taskInput");
+    const text = inp.value.trim();
+    if (!text) return;
+    state.tasks.push({
+      id: Date.now() + Math.random(),
+      date: state.activeDate,
+      text,
+      energy: document.getElementById("taskEnergy").value,
+      done: false
+    });
+    inp.value = "";
+    saveState();
+    renderTasks();
+    renderCalendar();
+  });
+
+  document.getElementById("brainDump").value = state.brainDump || "";
+  document.getElementById("brainDump").addEventListener("input", e => {
+    state.brainDump = e.target.value;
+    saveState();
+  });
+
+  document.getElementById("addWinBtn").addEventListener("click", () => {
+    const inp = document.getElementById("winInput");
+    const val = inp.value.trim();
+    if (!val) return;
+    state.wins.push(val);
+    inp.value = "";
+    saveState();
+    renderWins();
+  });
+
+  document.getElementById("monthSelect").addEventListener("change", renderCalendar);
+
+  document.getElementById("addCfBtn").addEventListener("click", () => {
+    const desc = document.getElementById("cfDesc").value.trim();
+    const amt = parseFloat(document.getElementById("cfAmount").value);
+    if (!desc || isNaN(amt) || amt < 0) return;
+    state.cashflow.push({
+      id: Date.now() + Math.random(),
+      date: document.getElementById("cfDate").value,
+      type: document.getElementById("cfType").value,
+      desc,
+      amount: amt
+    });
+    document.getElementById("cfDesc").value = "";
+    document.getElementById("cfAmount").value = "";
+    saveState();
+    renderCashflow();
+  });
+
+  document.getElementById("timerBtn").addEventListener("click", () => {
+    const btn = document.getElementById("timerBtn");
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = "Start 25m Focus";
+      return;
+    }
+    btn.textContent = "Pause";
+    timerInterval = setInterval(() => {
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        secondsLeft = 25 * 60;
+        btn.textContent = "Start 25m Focus";
+      } else {
+        secondsLeft--;
+      }
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = m + ":" + s;
+    }, 1000);
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    downloadFile("2027-planner-backup.json", JSON.stringify(state, null, 2), "application/json");
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const rows = ["Kind,Date,CategoryOrType,Description,DoneOrAmount"];
+    state.tasks.forEach(t => rows.push(`Task,${t.date},${t.energy},"${t.text.replace(/"/g,'""')}",${t.done}`));
+    state.cashflow.forEach(c => rows.push(`Cashflow,${c.date},${c.type},"${c.desc.replace(/"/g,'""')}",${c.amount}`));
+    downloadFile("2027-planner-export.csv", rows.join("\n"), "text/csv");
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // Init
+  document.getElementById("activeDateInput").value = state.activeDate;
+  applyLang();
+  renderTasks();
+  renderWins();
+  renderCashflow();
+})();
+</script>
+</body>
+</html>
