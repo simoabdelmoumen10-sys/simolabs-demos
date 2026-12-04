@@ -3,56 +3,114 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Merchant Margin Check · AIToolsOS</title>
 <style>
-*{box-sizing:border-box}html{background:#f5f2e9;color:#202b28;font:16px/1.45 system-ui,sans-serif}
-main{max-width:1160px;margin:auto;padding:clamp(15px,4vw,52px)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #8d9891;padding:0 0 12px}
-.kicker{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase} h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.05}
-h1{font-size:clamp(2.45rem,7vw,5.4rem);letter-spacing:-.05em;max-width:15ch;margin:.45em 0 .17em}
-.lede{max-width:66ch;margin:0 0 1.6rem}.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(12px,2vw,24px)}
-form,section{border-radius:14px;padding:clamp(14px,2.3vw,26px);min-width:0}
-form{background:#fffdf7;border:1px solid #8d9891}section{background:#153b35;color:#fffdf7}
-h2{font-size:1.65rem;margin:0 0 .65rem}
-label{min-width:0;font-size:.85rem;font-weight:700}
-.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-input,select,button{font:inherit;border:1px solid #6a7972;border-radius:8px;padding:.55rem;min-height:44px;color:#202b28;background:#fffdf7}
-input,select{display:block;margin-top:4px;width:100%}button:not(:disabled){cursor:pointer;font-weight:700}
-:focus-visible{outline:3px solid #75370e;outline-offset:3px}
-section :focus-visible{outline-color:#ffd790} input[aria-invalid="true"]{border:2px solid #a02e1a}
-.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:12px} .sample{color:#674426}
-output{display:block;font:clamp(1.8rem,5vw,3.6rem)/1.1 Georgia,serif;color:#ffd790;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-dl{border-top:1px solid #8baea5;padding-top:.6rem;margin-bottom:0}
-dl div{display:flex;justify-content:space-between;gap:.6rem;margin:.3rem 0}
-dd{margin:0;text-align:right;overflow-wrap:anywhere} footer{font-size:.85rem;margin-top:1rem}
-[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}}@media(max-width:365px){.inputs{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+:root{--paper:#f5f2e9;--card:#fffdf7;--ink:#1b2623;--muted:#52615c;--line:#c9c4b5;--forest:#153b35;--gold:#ffd790;--amber:#75370e;--err:#a02e1a}
+html{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0}
+main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,48px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--forest)}
+.back{font-size:.82rem;color:var(--muted);text-decoration:none;border-left:1px solid var(--line);padding-left:12px}
+.back:hover{color:var(--ink);text-decoration:underline}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.06;margin:0}
+h1{font-size:clamp(2.2rem,5.5vw,4.2rem);letter-spacing:-.04em;max-width:16ch;margin:.55em 0 .22em}
+.lede{max-width:62ch;margin:0 0 1.8rem;color:var(--muted);font-size:1.05rem}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:start;gap:clamp(16px,2.5vw,28px)}
+form,section{border-radius:16px;padding:clamp(18px,2.8vw,30px);min-width:0}
+form{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(21,59,53,.05)}
+section{background:var(--forest);color:var(--card);box-shadow:0 14px 32px rgba(21,59,53,.14)}
+h2{font-size:1.45rem;margin-bottom:.85rem}
+label{min-width:0;font-size:.84rem;font-weight:700;display:block}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+input,select,button{font:inherit;border:1px solid #8a9690;border-radius:10px;padding:.6rem .75rem;min-height:44px;color:var(--ink);background:var(--card);transition:border-color .15s ease,background-color .15s ease}
+input,select{display:block;margin-top:6px;width:100%}
+input:focus,select:focus{border-color:var(--forest)}
+button:not(:disabled){cursor:pointer;font-weight:700}
+button.ghost{background:transparent;border-color:var(--line)}
+button.ghost:hover{background:#ebe6d8}
+button.pill{border-radius:999px;padding:.4rem .95rem;min-height:38px;font-size:.85rem;background:var(--card);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+section :focus-visible{outline-color:var(--gold)}
+input[aria-invalid="true"]{border:2px solid var(--err)}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:14px}
+.sample{color:var(--amber);font-size:.85rem;font-weight:600;margin:.7rem 0 0}
+.notes{font-size:.85rem;color:var(--muted);margin:.8rem 0 0}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .65rem;border-radius:999px;background:rgba(255,215,144,.16);color:var(--gold);margin-bottom:.75rem}
+output{display:block;font:clamp(2.1rem,5vw,3.5rem)/1.05 Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-bottom:.35rem}
+#state{margin:0 0 1rem;color:#dbe7e3;font-size:.95rem;min-height:2.8em}
+.bars{margin:1rem 0;padding:.85rem;border-radius:10px;background:rgba(0,0,0,.18)}
+.bar-row{margin:.45rem 0}
+.bar-head{display:flex;justify-content:space-between;font-size:.78rem;color:#cbe0da;margin-bottom:4px}
+.track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:#8baea5;width:0%;transition:width .25s ease}
+.fill.actual{background:var(--gold)}
+dl{border-top:1px solid rgba(139,174,165,.4);padding-top:.75rem;margin:.85rem 0 0}
+dl div{display:flex;justify-content:space-between;gap:.6rem;margin:.35rem 0;font-size:.92rem}
+dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-weight:700}
+.cta{display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:1.1rem;padding:.85rem 1.1rem;border-radius:10px;background:var(--gold);color:#142824;font-weight:800;text-decoration:none;text-align:center;min-height:48px}
+.cta:hover{filter:brightness(1.04)}
+footer{font-size:.85rem;margin-top:1.5rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+@media(max-width:380px){.inputs{grid-template-columns:1fr}}
 </style></head><body><main>
-<header><span class="kicker">AIToolsOS / MERCHANT TOOLS</span><button id="lang" type="button" lang="es">Español</button></header>
-<h1 data-key="title"></h1><p class="lede" data-key="intro"></p>
-<div class="grid"><form id="form" autocomplete="off">
-<h2 data-key="inputs"></h2>
-<div class="inputs">
-<label><span data-key="curr"></span><select id="curr"><option>USD</option><option>MXN</option><option>CAD</option><option>EUR</option><option>GBP</option></select></label>
-<label class="full"><span data-key="sales"></span><input id="sales" type="number" step=".01" min="-99999999" max="99999999" required></label>
-<label class="full"><span data-key="cogs"></span><input id="cogs" type="number" step=".01" min="0" max="99999999" required></label>
-<label class="full"><span data-key="other"></span><input id="other" type="number" step=".01" min="0" max="99999999" required></label>
-<label><span data-key="tracked"></span><input id="tracked" type="number" step=".01" min="0" max="99999999" required></label>
-<label><span data-key="actual"></span><input id="actual" type="number" step=".01" min="0" max="99999999" required></label>
+<header>
+  <div class="brand">
+    <span class="kicker">AIToolsOS / MERCHANT TOOLS</span>
+    <a class="back" href="../storefront/">SimoLabs Studio</a>
+  </div>
+  <button id="lang" class="pill" type="button" lang="es">Español</button>
+</header>
+<h1 data-key="title"></h1>
+<p class="lede" data-key="intro"></p>
+<div class="grid">
+  <form id="form" autocomplete="off">
+    <h2 data-key="inputs"></h2>
+    <div class="inputs">
+      <label><span data-key="curr"></span><select id="curr"><option>USD</option><option>MXN</option><option>CAD</option><option>EUR</option><option>GBP</option></select></label>
+      <label class="full"><span data-key="sales"></span><input id="sales" type="number" step=".01" min="-99999999" max="99999999" required></label>
+      <label class="full"><span data-key="cogs"></span><input id="cogs" type="number" step=".01" min="0" max="99999999" required></label>
+      <label class="full"><span data-key="other"></span><input id="other" type="number" step=".01" min="0" max="99999999" required></label>
+      <label><span data-key="tracked"></span><input id="tracked" type="number" step=".01" min="0" max="99999999" required></label>
+      <label><span data-key="actual"></span><input id="actual" type="number" step=".01" min="0" max="99999999" required></label>
+    </div>
+    <div class="actions">
+      <button type="button" id="sample" data-key="sample"></button>
+      <button type="button" id="clear" class="ghost" data-key="clear"></button>
+    </div>
+    <p id="sampleNote" class="sample" data-key="sampleNote" hidden></p>
+    <p class="notes" data-key="notes"></p>
+  </form>
+  <section aria-labelledby="checkTitle">
+    <span class="badge" id="badge" data-key="badgeReady"></span>
+    <h2 id="checkTitle" data-key="check"></h2>
+    <output id="primary" aria-live="polite" aria-atomic="true"></output>
+    <p id="state" role="status"></p>
+    <div class="bars" aria-hidden="true">
+      <div class="bar-row"><div class="bar-head"><span data-key="tracked"></span><span id="barTrackedVal">—</span></div><div class="track"><div id="barTracked" class="fill"></div></div></div>
+      <div class="bar-row"><div class="bar-head"><span data-key="actual"></span><span id="barActualVal">—</span></div><div class="track"><div id="barActual" class="fill actual"></div></div></div>
+    </div>
+    <dl>
+      <div class="full"><dt data-key="trackedMargin"></dt><dd id="old">—</dd></div>
+      <div class="full"><dt data-key="rate"></dt><dd id="rate">—</dd></div>
+      <div><dt data-key="gap"></dt><dd id="gap">—</dd></div>
+    </dl>
+    <div class="actions full"><button type="button" id="csv" disabled>CSV</button><button type="button" id="json" disabled>JSON</button></div>
+    <a id="paid" class="cta" href="https://payhip.com/buy?s=1&amp;cart_links%5B%5D=ZLrxO&amp;qty%5BZLrxO%5D=1" rel="noreferrer" data-key="paid"></a>
+  </section>
 </div>
-<div class="actions"><button type="button" id="sample" data-key="sample"></button><button type="button" id="clear" data-key="clear"></button></div>
-<p id="sampleNote" class="sample" data-key="sampleNote" hidden></p>
-<p data-key="notes"></p></form>
-<section aria-labelledby="checkTitle"><h2 id="checkTitle" data-key="check"></h2>
-<output id="primary" aria-live="polite" aria-atomic="true"></output><p id="state" role="status"></p>
-<dl><div class="full"><dt data-key="trackedMargin"></dt><dd id="old">—</dd></div><div class="full"><dt data-key="rate"></dt><dd id="rate">—</dd></div><div><dt data-key="gap"></dt><dd id="gap">—</dd></div></dl>
-<div class="actions full"><button type="button" id="csv" disabled>CSV</button><button type="button" id="json" disabled>JSON</button></div>
-</section></div>
-<footer data-key="footer"></footer><noscript>This private calculator requires JavaScript.</noscript></main>
+<footer><span data-key="footer"></span></footer>
+<noscript>This private calculator requires JavaScript.</noscript>
+</main>
 <script>
 "use strict";
 const FULL=false, get=id=>document.getElementById(id);
 const keys=FULL?["sales","cogs","other","tracked","actual"]:["tracked","actual"], all=["sales","cogs","other","tracked","actual"];
 const messages={
- en:{title:FULL?"What did the month actually leave you?":"Do your ad totals agree?",intro:"Compare the same dates and currency. Enter totals from your statements, not estimates from an attribution model.",inputs:"Your totals",curr:"Currency (no conversion)",sales:"Net sales after refunds, excluding tax",cogs:"Cost of goods sold",other:"Fees, shipping and other variable costs",tracked:"Ad spend in dashboard",actual:"Actual ad spend billed",sample:"Load sample",clear:"Clear values",sampleNote:"Sample figures loaded. Replace them with your own.",notes:"Enter 0 only if you confirmed there was no cost. Include the same sales and ad period.",check:FULL?"Reconciled contribution":"Ad-spend check",trackedMargin:"Contribution using dashboard spend",rate:"Reconciled contribution rate",gap:"Actual minus dashboard spend",missing:"Enter all required totals. Blank or invalid fields aren’t zero.",under:"Actual spend is higher than the dashboard figure. Check for timing, credits or spend not counted in the dashboard.",over:"Dashboard spend exceeds actual. Confirm date and currency before using this result.",equal:"Your two ad-spend totals match.",loss:" Negative contribution before overhead and taxes.",footer:FULL?"Local only. No accounts or uploads. Contribution excludes overhead and taxes; this is a cross-check, not accounting software.":"Free preview. Explore full merchant tools at https://aitoolsos.gumroad.com/ or https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/."},
- es:{title:FULL?"¿Cuánto te dejó realmente el mes?":"¿Coinciden tus totales de publicidad?",intro:"Usa las mismas fechas y moneda. Ingresa los totales de tus estados de cuenta, no las estimaciones de atribución.",inputs:"Tus totales",curr:"Moneda (sin conversión)",sales:"Ventas netas sin impuestos, tras devoluciones",cogs:"Costo de los productos vendidos",other:"Comisiones, envíos y otros costos variables",tracked:"Gasto en anuncios según el panel",actual:"Gasto real facturado en anuncios",sample:"Cargar ejemplo",clear:"Borrar valores",sampleNote:"Datos de ejemplo. Sustitúyelos por los tuyos.",notes:"Ingresa 0 solo si confirmaste que no hubo costo. Usa el mismo periodo para ventas y anuncios.",check:FULL?"Margen de contribución ajustado":"Revisión de gasto publicitario",trackedMargin:"Contribución usando el gasto del panel",rate:"Tasa de contribución ajustada",gap:"Gasto real menos gasto del panel",missing:"Completa todos los totales. Los campos vacíos o inválidos no equivalen a cero.",under:"El gasto real supera la cifra del panel. Revisa fechas, créditos o gasto no incluido.",over:"El panel supera el gasto real. Verifica fechas y moneda antes de usar el resultado.",equal:"Coinciden los dos montos de publicidad.",loss:" Contribución negativa antes de gastos fijos e impuestos.",footer:FULL?"Todo se calcula sin conexión. La contribución excluye gastos fijos e impuestos; no sustituye la contabilidad.":"Vista previa gratuita. Explora herramientas completas en https://aitoolsos.gumroad.com/ o https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/."}
+ en:{paid:"Get Full Merchant Margin Check · $19 USD",badgeReady:"FREE AD SPEND AUDIT",badgeGap:"SPEND GAP DETECTED",badgeMatch:"TOTALS MATCH",title:FULL?"What did the month actually leave you?":"Do your ad totals agree?",intro:"Compare the same dates and currency. Enter totals from your statements, not estimates from an attribution model.",inputs:"Your totals",curr:"Currency (no conversion)",sales:"Net sales after refunds, excluding tax",cogs:"Cost of goods sold",other:"Fees, shipping and other variable costs",tracked:"Ad spend in dashboard",actual:"Actual ad spend billed",sample:"Load sample",clear:"Clear values",sampleNote:"Sample figures loaded. Replace them with your own.",notes:"Enter 0 only if you confirmed there was no cost. Include the same sales and ad period.",check:FULL?"Reconciled contribution":"Ad-spend check",trackedMargin:"Contribution using dashboard spend",rate:"Reconciled contribution rate",gap:"Actual minus dashboard spend",missing:"Enter all required totals. Blank or invalid fields aren’t zero.",under:"Actual spend is higher than the dashboard figure. Check for timing, credits or spend not counted in the dashboard.",over:"Dashboard spend exceeds actual. Confirm date and currency before using this result.",equal:"Your two ad-spend totals match.",loss:" Negative contribution before overhead and taxes.",footer:FULL?"Local only. No accounts or uploads. Contribution excludes overhead and taxes; this is a cross-check, not accounting software.":"Free preview · Offline & private · Full edition adds COGS, variable costs, contribution margin, and CSV/JSON export."},
+ es:{paid:"Consigue Merchant Margin Check · $19 USD",badgeReady:"REVISIÓN GRATUITA",badgeGap:"DIFERENCIA DETECTADA",badgeMatch:"TOTALES COINCIDEN",title:FULL?"¿Cuánto te dejó realmente el mes?":"¿Coinciden tus totales de publicidad?",intro:"Usa las mismas fechas y moneda. Ingresa los totales de tus estados de cuenta, no las estimaciones de atribución.",inputs:"Tus totales",curr:"Moneda (sin conversión)",sales:"Ventas netas sin impuestos, tras devoluciones",cogs:"Costo de los productos vendidos",other:"Comisiones, envíos y otros costos variables",tracked:"Gasto en anuncios según el panel",actual:"Gasto real facturado en anuncios",sample:"Cargar ejemplo",clear:"Borrar valores",sampleNote:"Datos de ejemplo. Sustitúyelos por los tuyos.",notes:"Ingresa 0 solo si confirmaste que no hubo costo. Usa el mismo periodo para ventas y anuncios.",check:FULL?"Margen de contribución ajustado":"Revisión de gasto publicitario",trackedMargin:"Contribución usando el gasto del panel",rate:"Tasa de contribución ajustada",gap:"Gasto real menos gasto del panel",missing:"Completa todos los totales. Los campos vacíos o inválidos no equivalen a cero.",under:"El gasto real supera la cifra del panel. Revisa fechas, créditos o gasto no incluido.",over:"El panel supera el gasto real. Verifica fechas y moneda antes de usar el resultado.",equal:"Coinciden los dos montos de publicidad.",loss:" Contribución negativa antes de gastos fijos e impuestos.",footer:FULL?"Todo se calcula sin conexión. La contribución excluye gastos fijos e impuestos; no sustituye la contabilidad.":"Vista previa gratuita · Sin conexión · La edición completa agrega costos, margen de contribución y exportación CSV/JSON."}
 };
 let lang="en", snapshot=null;
 const text=(id,s)=>get(id).textContent=s;
@@ -70,8 +128,17 @@ function render(){
  snapshot=null;
  for(const id of ["csv","json"])get(id).disabled=!valid;
  for(const k of keys){const el=get(k);el.setAttribute("aria-invalid",String(el.value!==""&&!el.validity.valid));}
- if(!valid){for(const id of ["primary","old","rate","gap"])text(id,"—");text("state",t.missing);return;}
+ if(!valid){
+   for(const id of ["primary","old","rate","gap","barTrackedVal","barActualVal"])text(id,"—");
+   get("barTracked").style.width="0%";get("barActual").style.width="0%";
+   text("badge",t.badgeReady);text("state",t.missing);return;
+ }
  const data=Object.fromEntries(keys.map(k=>[k,cents(get(k).valueAsNumber)])), m=metrics(data);
+ const maxSpend=Math.max(data.tracked,data.actual,1);
+ get("barTracked").style.width=Math.round((data.tracked/maxSpend)*100)+"%";
+ get("barActual").style.width=Math.round((data.actual/maxSpend)*100)+"%";
+ text("barTrackedVal",money(data.tracked));text("barActualVal",money(data.actual));
+ text("badge",m.gap===0?t.badgeMatch:t.badgeGap);
  text("gap",money(m.gap));text("primary",money(FULL?m.contribution:m.gap));
  text("state",t[m.gap>0?"under":m.gap<0?"over":"equal"]+(FULL&&m.contribution<0?t.loss:""));
  if(FULL){text("old",money(m.dashboard));text("rate",m.ratio===null?"—":new Intl.NumberFormat(lang==="es"?"es-MX":"en-US",{style:"percent",maximumFractionDigits:1}).format(m.ratio));}
