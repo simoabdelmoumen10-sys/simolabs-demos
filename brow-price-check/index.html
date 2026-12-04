@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Brow Price Check · AIToolsOS</title>
+<style>
+:root{background:#f6f1e8;color:#231923;font-family:system-ui,sans-serif;line-height:1.55}
+*{box-sizing:border-box}
+main{max-width:1050px;margin:auto;padding:clamp(16px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-bottom:1px solid #b9a4b2;padding-bottom:.85rem;font-weight:700}
+.tag{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.03}
+h1{font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.05em;max-width:13ch;margin:.55em 0 .2em}
+.lede{max-width:58ch;margin:.6rem 0 2rem}
+.layout{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+form,aside{border-radius:14px;padding:clamp(16px,3vw,28px)}
+form{border:1px solid #b9a4b2;background:#fffaf3}
+h2{font-size:1.8rem;margin:0 0 .65rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+label{display:block;font-size:.86rem;font-weight:730;line-height:1.4}
+input{width:100%;border:1px solid #82687b;border-radius:8px;padding:.6rem;font:inherit;min-height:44px;margin-top:.25rem;background:#fff;color:#231923}
+:focus-visible{outline:3px solid #5b1f52;outline-offset:3px}
+aside{background:#3b1a37;color:#fff6e7;overflow-wrap:anywhere}
+aside p{margin:.7rem 0}
+.result{display:block;font-family:Georgia,serif;font-variant-numeric:tabular-nums;font-size:clamp(2rem,8vw,4rem);line-height:1.1;color:#ffe19e}
+.receipt{border-top:1px solid #a889a5;padding-top:.7rem;font-size:.9rem}
+.receipt div{display:flex;justify-content:space-between;gap:1rem}
+.receipt dd{margin:0}
+small{display:block;line-height:1.4}
+footer{margin-top:1.4rem;border-top:1px solid #b9a4b2;padding-top:1rem}
+a{color:#5b1f52;font-weight:750;text-underline-offset:4px}
+@media(max-width:690px){.layout{grid-template-columns:1fr}.top{font-size:.85rem}}
+@media(max-width:355px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>AIToolsOS / BEAUTY DESK</span><span class="tag">Free price check</span></div>
+  <h1>What does one brow appointment leave you?</h1>
+  <p class="lede">Enter the price, costs, and time for one appointment. See what’s left before overhead and taxes. The USD example below is editable.</p>
+  <div class="layout">
+    <form id="costs" autocomplete="off" aria-label="Appointment inputs">
+      <h2>One appointment</h2>
+      <div class="fields">
+        <label for="price">Client price ($)<input id="price" type="number" value="35" min="0" max="100000" step=".01" required></label>
+        <label for="supplies">Supplies ($)<input id="supplies" type="number" value="4" min="0" max="100000" step=".01" required></label>
+        <label for="fee">Fees ($)<input id="fee" type="number" value="2" min="0" max="100000" step=".01" required></label>
+        <label for="minutes">Service + cleanup (min)<input id="minutes" type="number" value="45" min="1" max="1440" step="1" required></label>
+        <label for="rate">Your time per hour ($)<input id="rate" type="number" value="20" min="0" max="100000" step=".01" required></label>
+      </div>
+      <p><small>Your time is a cost, even if nobody sends you an invoice. Inputs stay in this tab.</small></p>
+    </form>
+    <aside aria-labelledby="receipt-title">
+      <h2 id="receipt-title">Appointment receipt</h2>
+      <output id="left" class="result" form="costs" aria-live="polite" aria-atomic="true">—</output>
+      <p id="status">Before overhead and taxes.</p>
+      <dl class="receipt"><div><dt>Time cost</dt><dd id="time">—</dd></div><div><dt>Break-even before overhead</dt><dd id="floor">—</dd></div></dl>
+    </aside>
+  </div>
+  <footer>Already know your prices? <a href="https://aitoolsos.gumroad.com/l/brow-service-menu-studio?utm_source=brow_price_check&amp;utm_medium=referral&amp;utm_campaign=brow_price_reality" referrerpolicy="no-referrer">Present them with Brow Service Menu Studio ($10)</a>.</footer>
+  <noscript>This calculator needs JavaScript. No account or connection is required to calculate.</noscript>
+</main>
+<script>
+"use strict";
+const get=(id)=>document.getElementById(id);
+const format=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+const money=(cents)=>format.format(cents/100);
+const inputs=["price","supplies","fee","minutes","rate"].map(get);
+function calculate(price,supplies,fee,minutes,rate){
+  const cents=(v)=>Math.round(v*100);
+  const labor=Math.round(minutes*cents(rate)/60);
+  const floor=cents(supplies)+cents(fee)+labor;
+  return {labor,floor,left:cents(price)-floor};
+}
+function render(){
+  if(inputs.some((i)=>!i.validity.valid||!Number.isFinite(i.valueAsNumber))){
+    for(const id of ["left","time","floor"]) get(id).textContent="—";
+    get("status").textContent="Enter an amount in each field and check its allowed range.";
+    return;
+  }
+  const r=calculate(...inputs.map((i)=>i.valueAsNumber));
+  get("left").textContent=money(r.left);
+  get("time").textContent=money(r.labor);
+  get("floor").textContent=money(r.floor);
+  get("status").textContent=r.left<0?"Shortfall before overhead and taxes.":r.left===0?"Costs and time covered. Nothing left for overhead or taxes.":"Left after supplies, fees, and time. Overhead and taxes still come out of this.";
+}
+get("costs").addEventListener("submit",e=>e.preventDefault());
+get("costs").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>

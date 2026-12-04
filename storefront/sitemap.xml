@@ -35,4 +35,19 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://simoabdelmoumen10-sys.github.io/simolabs-demos/discount-check/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://simoabdelmoumen10-sys.github.io/simolabs-demos/stockout-check/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://simoabdelmoumen10-sys.github.io/simolabs-demos/brow-price-check/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

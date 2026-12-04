@@ -1,0 +1,198 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9SwiMvfazKwu04w/FFJm4zX4YQfsTy8AWtklC30Md+U='; style-src 'sha256-WvLw5b+s+P8Z2Ht7N9Lp9zGCa1wQEOeg101y649GS4Y='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>Price Change Preflight • SimoLabs</title><style>*{box-sizing:border-box} :root{background:#f8f1e6;color:#291b28;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(16px,4vw,48px)}
+header{border-bottom:1px solid #976b84;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:12px}
+.kicker{font-size:.76rem;font-weight:850;letter-spacing:.12em;color:#733052}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.05}
+h1{font-size:clamp(2.35rem,7vw,5.2rem);letter-spacing:-.04em;max-width:16ch;margin:.55em 0 .18em}
+h2{font-size:1.8rem;margin:.15em 0 .6em}.lede{max-width:65ch;margin:0 0 1.5rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+section,form{min-width:0;border:1px solid #976b84;border-radius:15px;padding:clamp(14px,3vw,24px);background:#fffaf4}
+.hero-output{background:#431f39;color:#fff9ef}.hero-output output{display:block;min-height:1.17em;font:clamp(2.2rem,5.5vw,3.8rem)/1.1 Georgia,serif;color:#ffda99;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem}.span{grid-column:1/-1}
+label{font-weight:720;min-width:0}.hint{color:#574750;font-size:.87rem}
+input,select,textarea,button{font:inherit;color:#291b28}.control,input,select,textarea{border:1px solid #846a7b;border-radius:8px;padding:.55rem;background:#fffdf9}
+input,select,textarea{display:block;width:100%;margin-top:.23rem;min-height:44px}input[type=file]{font-size:.78rem}textarea{resize:vertical;min-height:5rem;font-family:ui-monospace,monospace;font-size:.8rem}
+button{border:1px solid #733052;border-radius:8px;background:#fffaf4;padding:.5rem .77rem;min-height:44px;font-weight:720}button:not(:disabled){cursor:pointer}button.primary{background:#733052;color:#fff9ef}button:disabled{opacity:.58}
+:focus-visible{outline:3px solid #8a3158;outline-offset:3px} .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem}
+#report{margin-top:1rem}.table-wrap{overflow:auto;max-width:100%;border-radius:8px;border:1px solid #976b84}table{width:100%;min-width:570px;border-collapse:collapse;text-align:left}
+th,td{padding:.65rem;border-bottom:1px solid #b99faf;vertical-align:top}th{background:#f3e3ec}td{overflow-wrap:anywhere;max-width:18rem}
+footer{font-size:.87rem;margin-top:1rem} [hidden]{display:none!important}
+@media(max-width:730px){.grid{grid-template-columns:1fr}}@media(max-width:405px){.fields{grid-template-columns:1fr}}
+
+@media(max-width:650px){
+ .table-wrap{overflow:visible;border:0}
+ table,tbody,tr,td{display:block;min-width:0;width:100%} thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tbody tr{margin:.6rem 0;padding:.55rem;background:#f8f1e6;border:1px solid #976b84;border-radius:8px}
+ td{padding:.22rem .4rem;display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,1fr);gap:.5rem;border:0;max-width:none}
+ td::before{content:attr(data-label);font-size:.79rem;font-weight:760;color:#733052}
+}
+</style></head>
+<body><main><header><span class="kicker">SIMOLABS / MERCHANT OPERATIONS</span><button id="language" type="button" lang="es">Español</button></header>
+<h1 data-t="title">Check the price change before it goes live.</h1>
+<p class="lede" data-t="lede"></p>
+<div class="grid"><form id="form" novalidate><h2 data-t="setup"></h2><div class="fields">
+<label class="span" data-mode="batch"><span data-t="catalog"></span><input id="catalogFile" type="file" accept=".csv,text/csv"><textarea id="catalog" spellcheck="false" autocapitalize="off" aria-label="Catalog CSV text"></textarea></label>
+<label class="span" data-mode="batch"><span data-t="proposal"></span><input id="proposalFile" type="file" accept=".csv,text/csv"><textarea id="proposal" spellcheck="false" autocapitalize="off" aria-label="Proposed price CSV text"></textarea></label>
+<label data-mode="single"><span data-t="current"></span><input id="current" inputmode="decimal" type="text" value="39"></label>
+<label data-mode="single"><span data-t="cost"></span><input id="cost" inputmode="decimal" type="text" value="18"></label>
+<label data-mode="single"><span data-t="newPrice"></span><input id="newPrice" inputmode="decimal" type="text" value="22"></label>
+<label><span data-t="currency"></span><select id="currency"><option>USD</option><option>MXN</option><option>CAD</option><option>EUR</option><option>GBP</option></select></label>
+<label><span data-t="target"></span><input id="target" type="number" inputmode="decimal" value="35" min="0" max="100" step=".01"></label>
+<label><span data-t="drop"></span><input id="drop" type="number" inputmode="decimal" value="30" min="0" max="100" step=".01"></label>
+</div><p class="hint" data-t="hint"></p><div class="actions">
+<button class="primary" type="submit" data-t="run"></button>
+<button id="sample" type="button" data-t="sample" data-mode="batch"></button>
+<button id="reset" type="button" data-t="clear" data-mode="batch"></button>
+</div></form>
+<section class="hero-output" aria-labelledby="resultTitle"><h2 id="resultTitle" data-t="result"></h2><output id="count" aria-live="polite" aria-atomic="true">—</output><p id="status" role="status"></p><p id="detail"></p><p data-t="limit"></p></section></div>
+<section id="report" data-mode="batch" hidden><h2 data-t="report"></h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Audit table"><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-t="rows"></th><th role="columnheader" scope="col">SKU</th><th role="columnheader" scope="col" data-t="prices"></th><th role="columnheader" scope="col" data-t="margin"></th><th role="columnheader" scope="col" data-t="decision"></th></tr></thead><tbody id="body" role="rowgroup"></tbody></table></div>
+<div class="actions"><button id="csv" type="button" data-t="csv" disabled></button><button id="json" type="button" data-t="json" disabled></button></div>
+</section><footer><p data-t="footer"></p><a href="https://payhip.com/buy?s=1&amp;cart_links%5B%5D=TyV7b&amp;qty%5BTyV7b%5D=1" rel="noreferrer" data-t="buy">Get the batch edition · $49 USD one-time</a></footer><noscript>JavaScript is needed for local calculations. No internet is required.</noscript>
+</main><script>"use strict";
+const LIMIT=2097152, MAX=20000;
+const ALIAS={sku:["sku","variant sku"], price:["price","variant price","current_price"], cost:["cost per item","cost_per_item","cost","variant cost"], proposal:["proposed_price","proposed price","new_price","new price"],currency:["currency","currency_code"]};
+const fail=(code,line=0)=>{throw Object.assign(new Error(code),{code,line});};
+const key=s=>s.trim().toLowerCase();
+function csvRead(raw) {
+ if(typeof raw!=="string"||new TextEncoder().encode(raw).length>LIMIT)fail("tooBig");
+ const s=raw.replace(/^\uFEFF/,"");
+ const rows=[]; let a=[],f="",q=false,end=false,line=1,start=1;
+ function field(){a.push(f);f="";end=false;if(a.length>400)fail("tooWide",start);}
+ function row(){field();if(a.some(x=>x.trim()!=="")){rows.push({line:start,cells:a});if(rows.length>MAX+1)fail("tooMany",start);}a=[];}
+ for(let i=0;i<s.length;i++){
+  const c=s[i];
+  if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++;}else{q=false;end=true;}}else{f+=c;if(c==="\n"||(c==="\r"&&s[i+1]!=="\n"))line++;}continue;}
+  if(c==="," ){field();continue;}
+  if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row();start=++line;continue;}
+  if(end)fail("badQuote",line);
+  if(c==='"'){if(f!=="")fail("badQuote",line);q=true;}else f+=c;
+ }
+ if(q)fail("badQuote",line);
+ if(f!==""||a.length||end)row();
+ if(rows.length<2)fail("noRows");
+ const h=rows.shift().cells.map(key);
+ if(new Set(h.filter(Boolean)).size!==h.filter(Boolean).length)fail("duplicateHeader",1);
+ for(const r of rows)if(r.cells.length!==h.length)fail("columnCount",r.line);
+ return {h,rows};
+}
+function column(h,field,required=true) {
+ const found=h.flatMap((x,i)=>ALIAS[field].includes(x)?[i]:[]);
+ if(found.length>1)fail("duplicateHeader",1);
+ if(!found.length&&required)fail(field+"Header",1);
+ return found[0];
+}
+function parseCents(s) {
+ const m=/^(\d{1,8})(?:\.(\d{1,2}))?$/.exec(s.trim());
+ return m?Number(m[1])*100+Number((m[2]||"").padEnd(2,"0")):null;
+}
+const issuesOrder=["missingSKU","duplicateProposal","noMatch","duplicateCatalog","currencyMismatch","invalidProposed","invalidCurrent","missingCost","invalidCost","belowCost","underMargin","bigDrop"];
+function compute(c,p,settings) {
+ const ci={sku:column(c.h,"sku"),price:column(c.h,"price"),cost:column(c.h,"cost",false),currency:column(c.h,"currency",false)};
+ const pi={sku:column(p.h,"sku"),price:column(p.h,"proposal"),currency:column(p.h,"currency",false)};
+ const cs=new Map(),counts=new Map();
+ for(const r of c.rows){const s=r.cells[ci.sku].trim();if(s){const a=cs.get(s)||[];a.push(r);cs.set(s,a);}}
+ for(const r of p.rows){const s=r.cells[pi.sku].trim();if(s)counts.set(s,(counts.get(s)||0)+1);}
+ return p.rows.map(r=>{
+  const sku=r.cells[pi.sku].trim(), baselines=cs.get(sku)||[], cRow=baselines.length===1?baselines[0]:null;
+  const pPrice=parseCents(r.cells[pi.price]),old=cRow?parseCents(cRow.cells[ci.price]):null;
+  const costRaw=cRow?.cells[ci.cost]?.trim()||"",cost=parseCents(costRaw);
+  const codes=new Set();
+  if(!sku)codes.add("missingSKU");else if(!baselines.length)codes.add("noMatch");
+  if((counts.get(sku)||0)>1)codes.add("duplicateProposal");
+  if(baselines.length>1)codes.add("duplicateCatalog");
+  const pc=r.cells[pi.currency]?.trim().toUpperCase(), bc=cRow?.cells[ci.currency]?.trim().toUpperCase();
+  if((pc&&pc!==settings.currency)||(bc&&bc!==settings.currency))codes.add("currencyMismatch");
+  if(pPrice===null||pPrice===0)codes.add("invalidProposed");
+  if(cRow&&(old===null||old===0))codes.add("invalidCurrent");
+  if(cRow&&cost===null)codes.add(costRaw?"invalidCost":"missingCost");
+  const comparable=cRow&&pPrice>0&&cost!==null&&!codes.has("currencyMismatch")&&!codes.has("duplicateProposal");
+  const discount=old>0&&pPrice>0?((old-pPrice)*100)/old:null;
+  const margin=comparable?((pPrice-cost)*100)/pPrice:null;
+  if(comparable&&pPrice<cost)codes.add("belowCost");
+  if(comparable&&(pPrice-cost)*10000<settings.marginBp*pPrice)codes.add("underMargin");
+  if(discount!==null&&(old-pPrice)*10000>settings.dropBp*old)codes.add("bigDrop");
+  const issues=issuesOrder.filter(x=>codes.has(x));
+  return {proposalLine:r.line,catalogLine:cRow?.line??null,sku,status:issues.length?"REVIEW":"CLEAR",issues,currentCents:old,proposedCents:pPrice,costCents:cost,marginPct:margin,dropPct:discount};
+ });
+}
+function safeCell(v) {let s=String(v??"");if(/^[\s\u200B-\u200F\u2060\uFEFF]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/u.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+function csvReport(rows,currency){
+ const head=["report_only_proposal_line","catalog_line","catalog_sku_for_review","status","issue_codes","currency","current","proposed","unit_cost","gross_margin_pct","price_drop_pct"];
+ const dec=v=>v==null?"":(v/100).toFixed(2), pct=v=>v==null?"":v.toFixed(2);
+ return "\uFEFF"+head.join(",")+"\r\n"+rows.map(r=>[r.proposalLine,r.catalogLine,safeCell(r.sku),r.status,safeCell(r.issues.join(";")),currency,dec(r.currentCents),dec(r.proposedCents),dec(r.costCents),pct(r.marginPct),pct(r.dropPct)].join(",")).join("\r\n")+"\r\n";
+}
+function jsonReport(rows,settings){return JSON.stringify({schema:1,kind:"price_change_review_not_import",settings,rows},null,2);}
+const FULL=false, get=id=>document.getElementById(id);
+let lang="en", result=null, error=null, sample=false;
+const ui={
+ en:{buy:"Get the batch edition · $49 USD one-time",title:FULL?"Check price changes before they go live.":"Would that discount cut too deep?",lede:FULL?"Compare your current catalog and proposed prices by SKU. Catch wrong matches and price cuts below your target margin. Nothing here writes to your store.":"Test one proposed price before a sale. See gross margin and the discount against your own limits in under a minute.",setup:FULL?"1 / Add your inputs":"Try one SKU",catalog:"Current catalog CSV (file or paste)",proposal:"Proposed prices CSV (file or paste)",current:"Current price",cost:"Unit cost",newPrice:"Proposed price",currency:"Currency",target:"Minimum gross margin (%)",drop:"Maximum price drop (%)",actualDrop:"Proposed price drop",hint:FULL?"2 MiB and 20,000 rows per file. UTF-8, comma-separated; use a decimal point. The catalog needs SKU, Price, and Cost per item for a clear result.":"Values shown are an editable USD example. Use a decimal point and the same currency throughout.",run:"Check prices",sample:"Load sample",clear:"Clear files",result:"2 / Review signal",limit:"Gross margin includes unit cost only, not fees, taxes, shipping or demand. A clear row is not permission to publish.",report:"3 / Review and export",rows:"Proposal / catalog row",prices:"Current → proposed",margin:"Gross margin",decision:"What to check",csv:"Download review CSV",json:"Download review JSON",footer:FULL?"Files stay in this tab. The exports are review reports, not store-import files. Use one currency and a fresh baseline.":"Free single-SKU preview. The full edition adds batch CSV checks, source rows and review exports. ",fresh:"Run a check to see results.",changed:"Inputs changed. Run the check again.",checked:"proposals checked",review:"need review",clearStatus:"No flagged issue in the checks run.",sampleLoaded:"Synthetic sample.",first:"Showing the first 50 rows; download the entire report.",badSettings:"Enter both percentage limits from 0 to 100.",tooBig:"Use files no larger than 2 MiB.",tooWide:"Too many columns.",tooMany:"Use 20,000 data rows or fewer.",noRows:"Enter the header and at least one data row.",badQuote:"Malformed CSV quoting.",duplicateHeader:"A header or equivalent alias appears twice.",columnCount:"This row has a different number of columns from its header.",skuHeader:"SKU header missing.",priceHeader:"Price / Variant Price header missing.",proposalHeader:"proposed_price header missing in the proposed file.",badFile:"File must be UTF-8 CSV.",missingSKU:"Proposal has no SKU",duplicateProposal:"SKU repeated in proposals",noMatch:"No exact SKU match in the catalog",duplicateCatalog:"SKU matches multiple catalog rows",currencyMismatch:"Currency differs from the selected currency",invalidProposed:"Missing, invalid or zero proposed price",invalidCurrent:"Missing, invalid or zero current price",missingCost:"Unit cost not accounted for",invalidCost:"Unreadable unit cost",belowCost:"Below unit cost",underMargin:"Below target margin",bigDrop:"Price drop above limit",line:"line",sources:"Prices use exact, case-sensitive SKU matches after trimming outside spaces."},
+ es:{buy:"Obtén la edición por lotes · $49 USD en un solo pago",title:FULL?"Revisa los cambios de precio antes de publicarlos.":"¿Ese descuento recorta demasiado tu margen?",lede:FULL?"Compara tu catálogo actual y los precios propuestos por SKU. Detecta claves ambiguas y rebajas que no alcanzan tu margen objetivo. No se cambia nada en tu tienda.":"Prueba un precio antes de lanzar la promoción. Compara el margen bruto y el descuento con tus límites en menos de un minuto.",setup:FULL?"1 / Carga tus datos":"Prueba un SKU",catalog:"CSV del catálogo actual (archivo o texto)",proposal:"CSV de precios propuestos (archivo o texto)",current:"Precio actual",cost:"Costo unitario",newPrice:"Precio propuesto",currency:"Moneda",target:"Margen bruto mínimo (%)",drop:"Rebaja máxima (%)",actualDrop:"Rebaja propuesta",hint:FULL?"Hasta 2 MiB y 20,000 filas por archivo. UTF-8, separado por comas; usa punto decimal. Verifica el SKU, precio y costo unitario.":"Ejemplo editable en USD. Usa punto decimal y la misma moneda en todos los importes.",run:"Revisar precios",sample:"Cargar ejemplo",clear:"Borrar archivos",result:"2 / Resultado",limit:"Margen bruto después de costo unitario; excluye comisiones, envíos, impuestos y demanda. No es autorización para publicar.",report:"3 / Revisa y exporta",rows:"Fila propuesta / catálogo",prices:"Actual → propuesto",margin:"Margen bruto",decision:"Qué revisar",csv:"Descargar informe CSV",json:"Descargar informe JSON",footer:FULL?"Los archivos se quedan en esta pestaña. Los informes no se importan a la tienda. Usa una sola moneda y un catálogo reciente.":"Vista previa gratuita para un SKU. La edición completa revisa CSV por lotes y genera informes. ",fresh:"Ejecuta la revisión para ver resultados.",changed:"Cambiaste los datos. Ejecuta la revisión otra vez.",checked:"propuestas revisadas",review:"requieren revisión",clearStatus:"Sin alertas en las comprobaciones realizadas.",sampleLoaded:"Ejemplo con datos ficticios.",first:"Se muestran las primeras 50 filas. Descarga el informe completo.",badSettings:"Ingresa ambos límites de 0 a 100.",tooBig:"Usa archivos de hasta 2 MiB.",tooWide:"Demasiadas columnas.",tooMany:"Usa un máximo de 20,000 filas.",noRows:"Ingresa encabezado y al menos una fila de datos.",badQuote:"Comillas CSV inválidas.",duplicateHeader:"Un encabezado o alias aparece dos veces.",columnCount:"El número de columnas no coincide con el encabezado.",skuHeader:"Falta el encabezado SKU.",priceHeader:"Falta el encabezado Price / Variant Price.",proposalHeader:"Falta proposed_price en el archivo de propuesta.",badFile:"El archivo debe ser un CSV en UTF-8.",missingSKU:"La propuesta no tiene SKU",duplicateProposal:"SKU repetido en propuestas",noMatch:"El SKU no coincide con el catálogo",duplicateCatalog:"El SKU coincide con varias filas",currencyMismatch:"La moneda difiere de la seleccionada",invalidProposed:"Precio propuesto vacío, inválido o en cero",invalidCurrent:"Precio actual vacío, inválido o en cero",missingCost:"No se conoce el costo unitario",invalidCost:"Costo unitario ilegible",belowCost:"Debajo del costo unitario",underMargin:"Debajo del margen objetivo",bigDrop:"Rebaja superior al límite",line:"fila",sources:"Los SKU coinciden exactamente, con mayúsculas y minúsculas, sin contar espacios externos."}
+};
+const batch={catalog:"SKU,Price,Cost per item\nKITE-001,39,18\nCOIL-002,30,21\nZERO-003,44,\nTWIN-004,28,12\nTWIN-004,29,12",proposal:"sku,proposed_price\nKITE-001,22\nCOIL-002,34\nZERO-003,28\nTWIN-004,23\nNOPE-005,21"};
+function display(){
+ const t=ui[lang], put=(k,s)=>{get(k).textContent=s;};
+ document.documentElement.lang=lang;get("language").lang=lang==="en"?"es":"en";put("language",lang==="en"?"Español":"English");
+ for(const e of document.querySelectorAll("[data-t]"))e.textContent=t[e.dataset.t];
+ get("catalog").setAttribute("aria-label",t.catalog);get("proposal").setAttribute("aria-label",t.proposal);
+ get("report").hidden=!FULL||!result;get("csv").disabled=get("json").disabled=!FULL||!result;
+ get("body").replaceChildren();put("count","—");put("detail","");
+ if(!result){put("status",error?(t[error.code]||t.badFile)+(error.line?" ("+t.line+" "+error.line+").":""):t.fresh);return;}
+ const rows=result.rows, marked=rows.filter(r=>r.status==="REVIEW").length;
+ if(FULL){
+  put("count",marked+" / "+rows.length);put("status",rows.length+" "+t.checked+" · "+marked+" "+t.review);
+  put("detail",(sample?t.sampleLoaded+" ":"")+(rows.length>50?t.first:t.sources));
+  const m=new Intl.NumberFormat(lang==="es"?"es-MX":"en-US",{style:"currency",currency:result.settings.currency,currencyDisplay:"code"});
+  const money=c=>c===null?"—":m.format(c/100);
+  for(const r of rows.slice(0,50)){
+   const tr=document.createElement("tr");tr.setAttribute("role","row");
+   const cells=[r.proposalLine+" / "+(r.catalogLine??"—"),r.sku||"—",money(r.currentCents)+" → "+money(r.proposedCents),r.marginPct===null?"—":r.marginPct.toFixed(1)+"%",r.issues.length?r.issues.map(k=>t[k]).join(" · "):t.clearStatus];
+   for(let i=0;i<cells.length;i++){
+    const td=document.createElement("td");td.setAttribute("role","cell");td.dataset.label=[t.rows,"SKU",t.prices,t.margin,t.decision][i];td.textContent=cells[i];tr.append(td);
+   }get("body").append(tr);
+  }
+ }else{
+  const r=rows[0];put("count",r.marginPct===null?"—":r.marginPct.toFixed(1)+"%");
+  put("status",r.issues.length?r.issues.map(k=>t[k]).join(" · "):t.clearStatus);
+  put("detail",r.dropPct===null?"":t.actualDrop+": "+r.dropPct.toFixed(1)+"%");
+ }
+}
+function run(){
+ try{
+  const marginBp=parseCents(get("target").value),dropBp=parseCents(get("drop").value),currency=get("currency").value;
+  if(marginBp===null||dropBp===null||marginBp>10000||dropBp>10000||!["USD","MXN","CAD","EUR","GBP"].includes(currency))fail("badSettings");
+  const settings={marginBp,dropBp,currency};
+  // For single-SKU entry, quote every field. Unexpected separators must not turn into another row or column.
+  const quote=s=>'"'+s.replaceAll('"','""')+'"';
+  const c=FULL?get("catalog").value:"SKU,Price,Cost per item\nDEMO,"+quote(get("current").value)+","+quote(get("cost").value);
+  const p=FULL?get("proposal").value:"SKU,proposed_price\nDEMO,"+quote(get("newPrice").value);
+  result={rows:compute(csvRead(c),csvRead(p),settings),settings};error=null;
+ }catch(e){result=null;error=e;}
+ display();
+}
+const version={catalog:0,proposal:0};
+for(const id of ["catalog","proposal"]){
+ get(id+"File").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const v=++version[id];get(id).value="";result=null;error={code:"changed"};sample=false;display();
+  try {if(file.size>LIMIT)fail("tooBig");const raw=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+   if(v!==version[id])return;get(id).value=raw;error=null;display();
+  }catch(errorFile){if(v===version[id]){error={code:errorFile.code||"badFile"};display();}}
+ });
+}
+for(const e of document.querySelectorAll("[data-mode]"))if(e.dataset.mode!==(FULL?"batch":"single"))e.hidden=true;
+get("language").addEventListener("click",()=>{lang=lang==="en"?"es":"en";display();});
+get("form").addEventListener("submit",e=>{e.preventDefault();run();});
+get("form").addEventListener("input",e=>{if(e.target.type==="file")return;if(e.target.id in version)version[e.target.id]++;result=null;error={code:"changed"};display();});
+function resetFiles(){for(const k of Object.keys(version)){version[k]++;get(k+"File").value="";}}
+get("sample").addEventListener("click",()=>{resetFiles();for(const k of Object.keys(batch))get(k).value=batch[k];sample=true;run();});
+get("reset").addEventListener("click",()=>{resetFiles();for(const k of Object.keys(batch))get(k).value="";sample=false;result=null;error=null;display();});
+for(const kind of ["csv","json"])get(kind).addEventListener("click",()=>{
+ if(!FULL||!result)return;
+ const blob=new Blob([kind==="csv"?csvReport(result.rows,result.settings.currency):jsonReport(result.rows,result.settings)],{type:kind==="csv"?"text/csv;charset=utf-8":"application/json"});
+ const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="price-preflight-review."+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+if(FULL)display();else run();
+</script></body></html>

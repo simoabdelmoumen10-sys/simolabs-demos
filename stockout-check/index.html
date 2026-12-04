@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olH8ET+jX2UOWYpuhFB6rITps4lzwYEoFVt7afDLtQg='; style-src 'sha256-Fsw+NfcyUDEKF9GsK98rFmAiezEDt2Nj/JZwIKErauM='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Stockroom Brief | SimoLabs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1ead8;color:#251b17;font:16px/1.5 system-ui}main{max-width:980px;margin:auto;padding:clamp(16px,5vw,58px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid;padding-bottom:12px;gap:.5rem}h1,h2{font-family:Georgia,serif;line-height:1.06}h1{font-size:clamp(2.6rem,8vw,5rem);margin:.35em 0;letter-spacing:-.055em;max-width:14ch}p{max-width:64ch}section,form{min-width:0;background:#fff8e9;border:1px solid #9e7867;border-radius:10px;padding:clamp(12px,3vw,26px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-weight:680}textarea{width:100%;min-height:10rem;resize:vertical}button,input,textarea{font:inherit;color:#251b17;border:1px solid #785c4b;border-radius:5px;background:#fff8e9;padding:.45rem;min-height:44px}input{width:100%}button{font-weight:700}button:not(:disabled){cursor:pointer}button[type=submit]{background:#763616;color:#fff8e9}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9d510e;outline-offset:2px}.summary{color:#fff8e9;background:#43291e}.summary output{font:clamp(2rem,6vw,3.7rem)/1 Georgia;color:#ffd191;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}article{overflow-wrap:anywhere;border-top:1px solid #a58066;padding:8px 0}small{display:block;margin-top:16px}[hidden]{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+<body><main><header><strong>SIMOLABS / STOCKROOM BRIEF</strong><button id="lang" type="button">Español</button></header><h1 data-k="title"></h1><p data-k="lede"></p>
+<div class="grid"><form id="input">
+<div id="batch"><label><span data-k="csv"></span><textarea id="rows" spellcheck="false"></textarea></label></div>
+<div id="single"><label><span data-k="stock"></span><input id="stock" inputmode="numeric" value="40"></label><label><span data-k="daily"></span><input id="daily" inputmode="decimal" value="6"></label><label><span data-k="lead"></span><input id="lead" inputmode="numeric" value="10"></label></div>
+<label><span data-k="cycle"></span><input id="cycle" inputmode="numeric" value="7"></label><label><span data-k="buffer"></span><input id="buffer" inputmode="numeric" value="3"></label>
+<div class="actions"><button type="submit" data-k="run"></button><button type="button" id="sample" data-k="sample"></button></div></form>
+<section class="summary"><h2 data-k="result"></h2><output id="total" aria-live="polite">—</output><p id="status" role="status"></p><small data-k="caution"></small></section></div>
+<section id="report" hidden><h2 data-k="review"></h2><div id="details"></div><div class="actions"><button id="csv" type="button">CSV</button><button id="json" type="button">JSON</button></div></section><small data-k="foot"></small></main>
+<script>
+"use strict";
+const FULL=false,$=id=>document.getElementById(id),header="sku,on_hand,daily_units,lead_days,inbound_units,inbound_day,case_pack";
+const sample=header+"\nRIVER-01,40,6,10,90,14,12\nSTONE-02,80,3,5,0,0,6\nCLAY-03,18,4,7,20,2,10";
+const d={
+en:{title:FULL?"Will your stock last until delivery?":"Will this SKU run out?",lede:FULL?"Review reorder risk and quantities across your SKUs without connecting to your store.":"Run a one-SKU stockout check with your own numbers.",csv:"Paste CSV using the sample headers",stock:"Available units",daily:"Daily demand (units)",lead:"New order lead time (days)",cycle:"Target days after lead time",buffer:"Buffer days",run:"Check stock",sample:"Load example",result:"Stockout risks",review:"Reorder review · first 50 rows",caution:"Constant-demand scenario, not a forecast. A late receipt never cancels an earlier shortage. Inspect supplier dates before ordering.",foot:FULL?"Local only. Export reports are not purchase orders. One inbound delivery per SKU.":"Free preview · one SKU. The batch edition includes CSV/JSON review exports.",empty:"Change an input? Run the check again.",bad:"Check the input. Verify headers, unique SKU, decimal point and positive pack size.",ok:"rows checked",risk:"units short before replenishment",reorder:"suggested units",coverage:"days before first shortage"},
+es:{title:FULL?"¿Te alcanzará el inventario hasta la entrega?":"¿Se agotará este SKU?",lede:FULL?"Revisa el riesgo y cuánto reordenar por SKU sin conectar tu tienda.":"Comprueba el riesgo de agotar un SKU con tus propios datos.",csv:"Pega el CSV con los encabezados del ejemplo",stock:"Unidades disponibles",daily:"Demanda diaria (unidades)",lead:"Plazo de entrega (días)",cycle:"Días objetivo después del plazo",buffer:"Días de reserva",run:"Revisar inventario",sample:"Cargar ejemplo",result:"Riesgo de agotar existencias",review:"Revisión de compras · primeras 50 filas",caution:"Escenario con demanda constante, no es un pronóstico. Una entrega tardía no elimina un faltante anterior. Verifica las fechas antes de comprar.",foot:FULL?"Solo local. Los informes no son órdenes de compra. Una entrada prevista por SKU.":"Vista gratuita para un SKU. La edición por lotes exporta informes CSV y JSON.",empty:"Ejecuta la revisión después de cambiar los datos.",bad:"Revisa los encabezados, SKU únicos, punto decimal y el tamaño del paquete.",ok:"filas revisadas",risk:"unidades faltantes antes de reabastecer",reorder:"unidades sugeridas",coverage:"días antes del primer faltante"}};
+const num=(s,decimal=false)=>{if(!new RegExp(decimal?"^\\d{1,7}(\\.\\d{1,3})?$":"^\\d{1,7}$").test(s))throw Error("number");return +s};
+function calc(sku,stock,daily,lead,inbound,eta,pack,cycle,buffer){
+ if(daily>100000||lead>3660||eta>3660||cycle>3660||buffer>3660)throw Error("horizon");
+ const rate=Math.round(daily*1000), demandAt=days=>Math.ceil(rate*days/1000);
+ const before=demandAt(lead), arrivalDemand=demandAt(Math.min(eta,lead)); const early=inbound&&eta<=lead;
+ if(daily===0)return {sku,shortage:0,order:0,coverage:null};
+ const gap=early?Math.max(0,arrivalDemand-stock,before-stock-inbound):Math.max(0,before-stock);
+ const horizon=lead+cycle+buffer, demand=demandAt(horizon);
+ const shortageDay=stock/daily; const coverage=inbound&&eta<=shortageDay?(stock+inbound)/daily:shortageDay;
+ const inventoryAtLead=Math.max(0,stock+(early?inbound:0)-before+gap);
+ const later=inbound&&eta>lead&&eta<=horizon?inbound:0;
+ const needAtHorizon=demand-before-inventoryAtLead-later;
+ const needBeforeLate=later?demandAt(eta)-before-inventoryAtLead:0;
+ return {sku,shortage:gap,order:Math.ceil(Math.max(0,needAtHorizon,needBeforeLate)/pack)*pack,coverage:+coverage.toFixed(2)};
+}
+let rows=[],lang="en"; const txt=(id,v)=>$(id).textContent=v;
+function translate(){document.documentElement.lang=lang;for(const e of document.querySelectorAll("[data-k]"))e.textContent=d[lang][e.dataset.k];txt("lang",lang==="en"?"Español":"English")}
+function go(){
+ const t=d[lang]; $("details").replaceChildren();$("report").hidden=true;rows=[];
+ try{
+ const c=num($("cycle").value.trim()),b=num($("buffer").value.trim());
+ const source=FULL?$("rows").value.trim():header+"\nDEMO,"+[num($("stock").value.trim()),num($("daily").value.trim(),true),num($("lead").value.trim()),0,0,1].join(",");
+ if(source.length>500000)throw Error("limit");
+ const lines=source.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(lines.shift()?.trim().toLowerCase()!==header||!lines.length||lines.length>5000)throw Error("header");
+ const skus=new Set();
+ rows=lines.map(line=>{const [sku,...v]=line.split(",").map(x=>x.trim());if(v.length!==6||!(/^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(sku))||skus.has(sku))throw Error("sku");skus.add(sku);const n=v.map((x,i)=>num(x,i===1));if(n[5]<1)throw Error("pack");return calc(sku,...n,c,b);});
+ txt("total",FULL?rows.filter(x=>x.shortage>0).length+" / "+rows.length:rows[0].shortage+" "+t.risk);txt("status",FULL?rows.length+" "+t.ok:rows[0].order+" "+t.reorder+" · "+(rows[0].coverage??"—")+" "+t.coverage);
+ if(FULL){$("report").hidden=false;for(const r of rows.slice(0,50)){const a=document.createElement("article");a.textContent=r.sku+" · "+r.shortage+" "+t.risk+" · "+r.order+" "+t.reorder+" · "+(r.coverage??"—")+" "+t.coverage;$("details").append(a);}}
+ }catch{txt("total","—");txt("status",t.bad)}
+}
+function csv(){return "sku,shortage_units_before_replenishment,suggested_order_units,coverage_days\r\n"+rows.map(r=>[r.sku,r.shortage,r.order,r.coverage??""].join(",")).join("\r\n")+"\r\n"}
+for(const f of ["csv","json"])$(f).addEventListener("click",()=>{if(!FULL||!rows.length)return;const blob=new Blob([f==="csv"?csv():JSON.stringify({kind:"reorder_review_not_purchase_order",cycleDays:+$("cycle").value,bufferDays:+$("buffer").value,rows},null,2)],{type:f==="csv"?"text/csv":"application/json"});const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download="stockroom-brief."+f;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+$("input").addEventListener("submit",e=>{e.preventDefault();go()});$("input").addEventListener("input",()=>{rows=[];$("report").hidden=true;txt("total","—");txt("status",d[lang].empty)});
+$("lang").addEventListener("click",()=>{const rerun=rows.length>0;lang=lang==="en"?"es":"en";translate();if(rerun)go();else txt("status",d[lang].empty)});
+$("sample").addEventListener("click",()=>{$("rows").value=sample;go()});
+$("single").hidden=FULL;$("batch").hidden=!FULL;$("sample").hidden=!FULL;translate();if(!FULL)go();else txt("status",d[lang].empty);
+</script></body></html>
