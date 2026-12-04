@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://simolabs.vercel.app/sitemap.xml
+Sitemap: https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/sitemap.xml

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chargeback Defense &amp; Evidence-Gap Validator — SimoLabs</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 4px 0 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .scenario-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .scenario-tabs { grid-template-columns: 1fr; } }
+    .scenario-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scenario-btn.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
+    }
+    .scenario-btn strong { display: block; font-size: 0.92rem; }
+    .scenario-btn span { color: var(--muted); font-size: 0.78rem; }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .evidence-list { display: flex; flex-direction: column; gap: 10px; }
+    .evidence-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .evidence-item.missing { border-color: rgba(239, 68, 68, 0.55); }
+    .evidence-item.present { border-color: rgba(16, 185, 129, 0.45); }
+    .evidence-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .evidence-top label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-pill.ok { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
+    .status-pill.miss { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .evidence-note {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .vamp-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .vamp-box strong { color: var(--text); }
+    .cta-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+    .cta-box h3 { margin: 0 0 6px; font-size: 1rem; }
+    .cta-box p { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 220px;
+      color: #cbd5e1;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Chargeback Defense &amp; Evidence-Gap Validator</h1>
+        <p class="subtitle">Interactive client-side representment triage &amp; packet builder by <strong>SimoLabs</strong></p>
+      </div>
+      <span class="badge" id="syntheticBadge">SYNTHETIC DEMO DATA</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Select Synthetic Dispute Scenario</h2>
+        <div class="scenario-tabs" id="scenarioTabs"></div>
+        <div class="meta-row" id="scenarioMeta"></div>
+
+        <h2>2. Live Evidence-Gap Validator</h2>
+        <div class="evidence-list" id="evidenceList"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="downloadJsonBtn">Generate &amp; Download JSON Packet</button>
+          <button type="button" class="btn btn-secondary" id="downloadMdBtn">Download Markdown Packet</button>
+          <button type="button" class="btn btn-ghost" id="resetDemoBtn">Reset Demo</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>3. Triage &amp; Readiness Assessment</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Estimated Win Odds</div>
+            <div class="val" id="kpiOdds">--%</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Recommended Action</div>
+            <div class="val" id="kpiAction">--</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Missing Required Fields</div>
+            <div class="val" id="kpiMissing">--</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Est. Net Benefit</div>
+            <div class="val" id="kpiNet">$--</div>
+          </div>
+        </div>
+
+        <div class="vamp-box">
+          <strong>2026 Visa VAMP Threshold Reference:</strong>
+          Visa's Acquirer Monitoring Program (VAMP) combines TC40 fraud reports and TC15 disputes into a single ratio.
+          Standard merchant excessive threshold is <strong>1.5%</strong> (early warning at <strong>0.9%</strong>; acquirer threshold <strong>0.5%</strong>).
+          Complete, timely evidence packets improve representment readiness and help control dispute ratios, though card-network outcomes are never guaranteed.
+        </div>
+
+        <div class="cta-box">
+          <h3>Get the Full Chargeback Defense &amp; Recovery Desk ($49)</h3>
+          <p>Includes deterministic scoring API, FastAPI + Stripe webhook backend, automated rebuttal templates, and evidence-pack exporter.</p>
+          <a class="btn btn-primary" href="https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a" target="_blank" rel="noopener noreferrer">
+            Unlock Full Kit — $49 (Stripe Checkout)
+          </a>
+        </div>
+
+        <pre id="packetPreview" aria-label="Evidence packet preview"></pre>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      friendly_fraud: {
+        id: "friendly_fraud",
+        label: "Friendly Fraud",
+        reasonCode: "Visa 10.4 — Other Fraud (Card-Absent)",
+        disputeAmount: 450,
+        ageDays: 5,
+        priorDisputes: 0,
+        items: [
+          { key: "receipt", label: "Original Transaction Receipt & Invoice", required: true, present: true, note: "INV-2026-1042 | $450.00 | AVS/CVV Match" },
+          { key: "delivery", label: "Digital Fulfillment / Access Log", required: true, present: true, note: "Account activated; 14 logins from billing IP" },
+          { key: "tos", label: "Terms of Service & Refund Policy Acceptance", required: true, present: true, note: "Checkbox accepted at checkout UTC 2026-11-18" },
+          { key: "comm", label: "Pre-Dispute Customer Communication", required: false, present: true, note: "Onboarding email opened; no support ticket filed" }
+        ]
+      },
+      item_not_received: {
+        id: "item_not_received",
+        label: "Item Not Received",
+        reasonCode: "Visa 13.1 — Merchandise/Services Not Received",
+        disputeAmount: 285,
+        ageDays: 9,
+        priorDisputes: 1,
+        items: [
+          { key: "receipt", label: "Original Transaction Receipt & Order ID", required: true, present: true, note: "ORD-2026-8831 | $285.00" },
+          { key: "tracking", label: "Carrier Tracking & Signed Delivery Proof", required: true, present: false, note: "" },
+          { key: "comm", label: "Customer Support & Shipping Notification Log", required: true, present: true, note: "Dispatch email sent; awaiting carrier POD" },
+          { key: "policy", label: "Published Shipping & Refund Policy", required: false, present: true, note: "Displayed on checkout & order confirmation" }
+        ]
+      },
+      subscription_canceled: {
+        id: "subscription_canceled",
+        label: "Subscription Canceled",
+        reasonCode: "Visa 13.2 — Canceled Recurring Transaction",
+        disputeAmount: 149,
+        ageDays: 15,
+        priorDisputes: 2,
+        items: [
+          { key: "receipt", label: "Recurring Billing Authorization & Receipt", required: true, present: true, note: "SUB-2026-4410 | $149.00/mo" },
+          { key: "cancel_policy", label: "Cancellation Policy Disclosure at Checkout", required: true, present: false, note: "" },
+          { key: "usage", label: "Post-Renewal Service Usage Log", required: true, present: false, note: "" },
+          { key: "comm", label: "Renewal Reminder / Support Ticket History", required: false, present: true, note: "7-day renewal notice delivered" }
+        ]
+      }
+    };
+
+    let activeId = "friendly_fraud";
+    let state = cloneScenario(activeId);
+
+    function cloneScenario(id) {
+      return JSON.parse(JSON.stringify(SCENARIOS[id]));
+    }
+
+    function computeAssessment(s) {
+      const totalReq = s.items.filter(i => i.required).length;
+      const presentReq = s.items.filter(i => i.required && i.present).length;
+      const missingReq = totalReq - presentReq;
+      const presentOpt = s.items.filter(i => !i.required && i.present).length;
+
+      let score = 30 + Math.round((presentReq / Math.max(1, totalReq)) * 55) + presentOpt * 10;
+      if (s.ageDays <= 7) score += 5;
+      if (s.ageDays > 14) score -= 10;
+      if (s.priorDisputes >= 3) score -= 10;
+      score = Math.max(5, Math.min(95, score));
+
+      const fee = 15;
+      const labor = 90;
+      const expectedRecovery = Math.round(s.disputeAmount * (score / 100));
+      const netBenefit = expectedRecovery - fee - labor;
+      const action = (score >= 55 && netBenefit > 0) ? "FIGHT" : (score < 25 ? "ACCEPT" : "PREVENT");
+
+      return { score, missingReq, netBenefit, action };
+    }
+
+    function buildPacket(s) {
+      const a = computeAssessment(s);
+      return {
+        demo_notice: "SYNTHETIC DEMO DATA — For evaluation and workflow demonstration only.",
+        scenario_id: s.id,
+        reason_code: s.reasonCode,
+        dispute_amount_usd: s.disputeAmount,
+        dispute_age_days: s.ageDays,
+        assessment: {
+          estimated_win_odds_pct: a.score,
+          recommended_action: a.action,
+          missing_required_fields: a.missingReq,
+          estimated_net_benefit_usd: a.netBenefit
+        },
+        evidence_items: s.items.map(i => ({
+          key: i.key,
+          label: i.label,
+          required: i.required,
+          provided: i.present,
+          merchant_note: i.note || "(missing)"
+        }))
+      };
+    }
+
+    function packetToMarkdown(pkt) {
+      const lines = [
+        `# Chargeback Evidence Packet (${pkt.scenario_id})`,
+        `> **${pkt.demo_notice}**`,
+        "",
+        `- **Reason Code:** ${pkt.reason_code}`,
+        `- **Dispute Amount:** $${pkt.dispute_amount_usd}`,
+        `- **Dispute Age:** ${pkt.dispute_age_days} days`,
+        `- **Estimated Win Odds:** ${pkt.assessment.estimated_win_odds_pct}%`,
+        `- **Recommended Action:** ${pkt.assessment.recommended_action}`,
+        `- **Missing Required Fields:** ${pkt.assessment.missing_required_fields}`,
+        "",
+        "## Evidence Checklist",
+        ...pkt.evidence_items.map(e => `- [${e.provided ? "x" : " "}] **${e.label}** (${e.required ? "Required" : "Optional"}): ${e.merchant_note}`)
+      ];
+      return lines.join("\n");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const tabs = document.getElementById("scenarioTabs");
+      tabs.innerHTML = "";
+      Object.values(SCENARIOS).forEach(sc => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-btn" + (sc.id === activeId ? " active" : "");
+        btn.innerHTML = `<strong>${sc.label}</strong><span>${sc.reasonCode}</span>`;
+        btn.onclick = () => { activeId = sc.id; state = cloneScenario(sc.id); render(); };
+        tabs.appendChild(btn);
+      });
+
+      document.getElementById("scenarioMeta").innerHTML =
+        `<span><strong>Reason:</strong> ${state.reasonCode}</span>` +
+        `<span><strong>Amount:</strong> $${state.disputeAmount}</span>` +
+        `<span><strong>Age:</strong> ${state.ageDays} days</span>` +
+        `<span><strong>Prior Disputes:</strong> ${state.priorDisputes}</span>`;
+
+      const list = document.getElementById("evidenceList");
+      list.innerHTML = "";
+      state.items.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "evidence-item " + (item.present ? "present" : "missing");
+        div.innerHTML = `
+          <div class="evidence-top">
+            <label>
+              <input type="checkbox" ${item.present ? "checked" : ""} data-idx="${idx}" />
+              ${item.label} ${item.required ? "(Required)" : "(Optional)"}
+            </label>
+            <span class="status-pill ${item.present ? "ok" : "miss"}">${item.present ? "PROVIDED" : "MISSING"}</span>
+          </div>
+          <input class="evidence-note" type="text" value="${item.note.replace(/"/g, "&quot;")}" placeholder="Add reference ID or evidence note..." data-note-idx="${idx}" />
+        `;
+        list.appendChild(div);
+      });
+
+      list.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.onchange = (e) => {
+          state.items[Number(e.target.dataset.idx)].present = e.target.checked;
+          render();
+        };
+      });
+      list.querySelectorAll("input[data-note-idx]").forEach(inp => {
+        inp.oninput = (e) => {
+          state.items[Number(e.target.dataset.noteIdx)].note = e.target.value;
+          const pkt = buildPacket(state);
+          document.getElementById("packetPreview").textContent = JSON.stringify(pkt, null, 2);
+        };
+      });
+
+      const a = computeAssessment(state);
+      document.getElementById("kpiOdds").textContent = `${a.score}%`;
+      document.getElementById("kpiAction").textContent = a.action;
+      document.getElementById("kpiMissing").textContent = `${a.missingReq}`;
+      document.getElementById("kpiNet").textContent = `${a.netBenefit >= 0 ? "$" + a.netBenefit : "-$" + Math.abs(a.netBenefit)}`;
+
+      const pkt = buildPacket(state);
+      document.getElementById("packetPreview").textContent = JSON.stringify(pkt, null, 2);
+    }
+
+    document.getElementById("downloadJsonBtn").onclick = () => {
+      const pkt = buildPacket(state);
+      downloadFile(`chargeback-evidence-packet-${pkt.scenario_id}.json`, JSON.stringify(pkt, null, 2), "application/json");
+    };
+    document.getElementById("downloadMdBtn").onclick = () => {
+      const pkt = buildPacket(state);
+      downloadFile(`chargeback-evidence-packet-${pkt.scenario_id}.md`, packetToMarkdown(pkt), "text/markdown");
+    };
+    document.getElementById("resetDemoBtn").onclick = () => {
+      state = cloneScenario(activeId);
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
