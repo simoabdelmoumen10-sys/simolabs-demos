@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Merchant Margin Check · AIToolsOS</title>
+<style>
+*{box-sizing:border-box}html{background:#f5f2e9;color:#202b28;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(15px,4vw,52px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #8d9891;padding:0 0 12px}
+.kicker{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase} h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.05}
+h1{font-size:clamp(2.45rem,7vw,5.4rem);letter-spacing:-.05em;max-width:15ch;margin:.45em 0 .17em}
+.lede{max-width:66ch;margin:0 0 1.6rem}.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(12px,2vw,24px)}
+form,section{border-radius:14px;padding:clamp(14px,2.3vw,26px);min-width:0}
+form{background:#fffdf7;border:1px solid #8d9891}section{background:#153b35;color:#fffdf7}
+h2{font-size:1.65rem;margin:0 0 .65rem}
+label{min-width:0;font-size:.85rem;font-weight:700}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,button{font:inherit;border:1px solid #6a7972;border-radius:8px;padding:.55rem;min-height:44px;color:#202b28;background:#fffdf7}
+input,select{display:block;margin-top:4px;width:100%}button:not(:disabled){cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid #75370e;outline-offset:3px}
+section :focus-visible{outline-color:#ffd790} input[aria-invalid="true"]{border:2px solid #a02e1a}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:12px} .sample{color:#674426}
+output{display:block;font:clamp(1.8rem,5vw,3.6rem)/1.1 Georgia,serif;color:#ffd790;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dl{border-top:1px solid #8baea5;padding-top:.6rem;margin-bottom:0}
+dl div{display:flex;justify-content:space-between;gap:.6rem;margin:.3rem 0}
+dd{margin:0;text-align:right;overflow-wrap:anywhere} footer{font-size:.85rem;margin-top:1rem}
+[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}}@media(max-width:365px){.inputs{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><span class="kicker">AIToolsOS / MERCHANT TOOLS</span><button id="lang" type="button" lang="es">Español</button></header>
+<h1 data-key="title"></h1><p class="lede" data-key="intro"></p>
+<div class="grid"><form id="form" autocomplete="off">
+<h2 data-key="inputs"></h2>
+<div class="inputs">
+<label><span data-key="curr"></span><select id="curr"><option>USD</option><option>MXN</option><option>CAD</option><option>EUR</option><option>GBP</option></select></label>
+<label class="full"><span data-key="sales"></span><input id="sales" type="number" step=".01" min="-99999999" max="99999999" required></label>
+<label class="full"><span data-key="cogs"></span><input id="cogs" type="number" step=".01" min="0" max="99999999" required></label>
+<label class="full"><span data-key="other"></span><input id="other" type="number" step=".01" min="0" max="99999999" required></label>
+<label><span data-key="tracked"></span><input id="tracked" type="number" step=".01" min="0" max="99999999" required></label>
+<label><span data-key="actual"></span><input id="actual" type="number" step=".01" min="0" max="99999999" required></label>
+</div>
+<div class="actions"><button type="button" id="sample" data-key="sample"></button><button type="button" id="clear" data-key="clear"></button></div>
+<p id="sampleNote" class="sample" data-key="sampleNote" hidden></p>
+<p data-key="notes"></p></form>
+<section aria-labelledby="checkTitle"><h2 id="checkTitle" data-key="check"></h2>
+<output id="primary" aria-live="polite" aria-atomic="true"></output><p id="state" role="status"></p>
+<dl><div class="full"><dt data-key="trackedMargin"></dt><dd id="old">—</dd></div><div class="full"><dt data-key="rate"></dt><dd id="rate">—</dd></div><div><dt data-key="gap"></dt><dd id="gap">—</dd></div></dl>
+<div class="actions full"><button type="button" id="csv" disabled>CSV</button><button type="button" id="json" disabled>JSON</button></div>
+</section></div>
+<footer data-key="footer"></footer><noscript>This private calculator requires JavaScript.</noscript></main>
+<script>
+"use strict";
+const FULL=false, get=id=>document.getElementById(id);
+const keys=FULL?["sales","cogs","other","tracked","actual"]:["tracked","actual"], all=["sales","cogs","other","tracked","actual"];
+const messages={
+ en:{title:FULL?"What did the month actually leave you?":"Do your ad totals agree?",intro:"Compare the same dates and currency. Enter totals from your statements, not estimates from an attribution model.",inputs:"Your totals",curr:"Currency (no conversion)",sales:"Net sales after refunds, excluding tax",cogs:"Cost of goods sold",other:"Fees, shipping and other variable costs",tracked:"Ad spend in dashboard",actual:"Actual ad spend billed",sample:"Load sample",clear:"Clear values",sampleNote:"Sample figures loaded. Replace them with your own.",notes:"Enter 0 only if you confirmed there was no cost. Include the same sales and ad period.",check:FULL?"Reconciled contribution":"Ad-spend check",trackedMargin:"Contribution using dashboard spend",rate:"Reconciled contribution rate",gap:"Actual minus dashboard spend",missing:"Enter all required totals. Blank or invalid fields aren’t zero.",under:"Actual spend is higher than the dashboard figure. Check for timing, credits or spend not counted in the dashboard.",over:"Dashboard spend exceeds actual. Confirm date and currency before using this result.",equal:"Your two ad-spend totals match.",loss:" Negative contribution before overhead and taxes.",footer:FULL?"Local only. No accounts or uploads. Contribution excludes overhead and taxes; this is a cross-check, not accounting software.":"Free preview. Explore full merchant tools at https://aitoolsos.gumroad.com/ or https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/."},
+ es:{title:FULL?"¿Cuánto te dejó realmente el mes?":"¿Coinciden tus totales de publicidad?",intro:"Usa las mismas fechas y moneda. Ingresa los totales de tus estados de cuenta, no las estimaciones de atribución.",inputs:"Tus totales",curr:"Moneda (sin conversión)",sales:"Ventas netas sin impuestos, tras devoluciones",cogs:"Costo de los productos vendidos",other:"Comisiones, envíos y otros costos variables",tracked:"Gasto en anuncios según el panel",actual:"Gasto real facturado en anuncios",sample:"Cargar ejemplo",clear:"Borrar valores",sampleNote:"Datos de ejemplo. Sustitúyelos por los tuyos.",notes:"Ingresa 0 solo si confirmaste que no hubo costo. Usa el mismo periodo para ventas y anuncios.",check:FULL?"Margen de contribución ajustado":"Revisión de gasto publicitario",trackedMargin:"Contribución usando el gasto del panel",rate:"Tasa de contribución ajustada",gap:"Gasto real menos gasto del panel",missing:"Completa todos los totales. Los campos vacíos o inválidos no equivalen a cero.",under:"El gasto real supera la cifra del panel. Revisa fechas, créditos o gasto no incluido.",over:"El panel supera el gasto real. Verifica fechas y moneda antes de usar el resultado.",equal:"Coinciden los dos montos de publicidad.",loss:" Contribución negativa antes de gastos fijos e impuestos.",footer:FULL?"Todo se calcula sin conexión. La contribución excluye gastos fijos e impuestos; no sustituye la contabilidad.":"Vista previa gratuita. Explora herramientas completas en https://aitoolsos.gumroad.com/ o https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/."}
+};
+let lang="en", snapshot=null;
+const text=(id,s)=>get(id).textContent=s;
+const cents=n=>Math.round(n*100);
+function metrics(d){
+ const gap=d.actual-d.tracked;
+ if(!FULL)return {gap};
+ const before=d.sales-d.cogs-d.other;
+ return {gap,dashboard:before-d.tracked,contribution:before-d.actual,ratio:d.sales<=0?null:(before-d.actual)/d.sales};
+}
+function render(){
+ const t=messages[lang], currency=get("curr").value;
+ const money=x=>new Intl.NumberFormat(lang==="es"?"es-MX":"en-US",{style:"currency",currency,currencyDisplay:"code"}).format(x/100);
+ const valid=keys.every(k=>get(k).validity.valid&&Number.isFinite(get(k).valueAsNumber));
+ snapshot=null;
+ for(const id of ["csv","json"])get(id).disabled=!valid;
+ for(const k of keys){const el=get(k);el.setAttribute("aria-invalid",String(el.value!==""&&!el.validity.valid));}
+ if(!valid){for(const id of ["primary","old","rate","gap"])text(id,"—");text("state",t.missing);return;}
+ const data=Object.fromEntries(keys.map(k=>[k,cents(get(k).valueAsNumber)])), m=metrics(data);
+ text("gap",money(m.gap));text("primary",money(FULL?m.contribution:m.gap));
+ text("state",t[m.gap>0?"under":m.gap<0?"over":"equal"]+(FULL&&m.contribution<0?t.loss:""));
+ if(FULL){text("old",money(m.dashboard));text("rate",m.ratio===null?"—":new Intl.NumberFormat(lang==="es"?"es-MX":"en-US",{style:"percent",maximumFractionDigits:1}).format(m.ratio));}
+ snapshot={currency,...data,...m};
+}
+function changeLanguage(){
+ document.documentElement.lang=lang;
+ get("lang").lang=lang==="en"?"es":"en";text("lang",lang==="en"?"Español":"English");
+ for(const el of document.querySelectorAll("[data-key]"))el.textContent=messages[lang][el.dataset.key];
+ render();
+}
+function encode(data,type){
+ if(type==="json")return JSON.stringify({schema:1,unit:"minor currency units (cents), ratio as a decimal",...data},null,2);
+ const d={currency:data.currency,net_sales:data.sales/100,cogs:data.cogs/100,other_variable_costs:data.other/100,dashboard_ads:data.tracked/100,actual_ads:data.actual/100,ads_gap:data.gap/100,dashboard_contribution:data.dashboard/100,reconciled_contribution:data.contribution/100,contribution_rate:data.ratio??""};
+ return Object.keys(d).join(",")+"\r\n"+Object.values(d).join(",")+"\r\n";
+}
+function exportFile(type){
+ if(!FULL||!snapshot)return;
+ const a=document.createElement("a");const url=URL.createObjectURL(new Blob([encode(snapshot,type)],{type:type==="csv"?"text/csv":"application/json"}));
+ a.href=url;a.download="merchant-margin-check."+type;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+if(!FULL)for(const el of document.querySelectorAll(".full"))el.hidden=true;
+get("lang").addEventListener("click",()=>{lang=lang==="en"?"es":"en";changeLanguage()});
+get("form").addEventListener("submit",e=>e.preventDefault());
+get("form").addEventListener("input",render);
+get("sample").addEventListener("click",()=>{[9500,3800,1100,900,1600].forEach((n,i)=>get(all[i]).value=String(n));get("sampleNote").hidden=false;render()});
+get("clear").addEventListener("click",()=>{all.forEach(k=>get(k).value="");get("sampleNote").hidden=true;render()});
+for(const key of ["csv","json"])get(key).addEventListener("click",()=>exportFile(key));
+changeLanguage();
+</script></body></html>
