@@ -274,6 +274,7 @@
       transactions.setAttribute("aria-invalid", String(!validTransactions));
       if (!validTransactions) {
         vampEl.textContent = "Unavailable";
+        vampEl.style.color = "var(--muted)";
         statusEl.textContent = "Enter a positive monthly transaction count.";
         statusEl.style.background = "";
         statusEl.style.color = "";
@@ -283,6 +284,7 @@
 
       const ratio = (disp / tx) * 100;
       vampEl.textContent = ratio.toFixed(2) + "%";
+      vampEl.style.color = "var(--accent)";
 
       if (ratio >= 0.75) {
         statusEl.textContent = "AT RISK: Above Visa VAMP 0.75% threshold (" + ratio.toFixed(2) + "%)";

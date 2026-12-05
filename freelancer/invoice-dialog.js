@@ -17,13 +17,16 @@ function focusable(panel) {
 function open(panel) {
   const opener = document.activeElement;
   const heading = panel.querySelector("h2");
-  const close = panel.querySelector('button[type="button"]');
+  const close = heading?.parentElement?.querySelector('button[type="button"]');
   const cancel = panel.querySelector('form button[type="button"]');
+  const firstInput = panel.querySelector("input");
+  if (!heading || !close || !cancel || !firstInput) return null;
   heading.id = "demo-invoice-dialog-title";
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-labelledby", heading.id);
-  close.setAttribute("aria-label", cancel.textContent.trim());
+  const closeLabel = cancel.textContent.trim() === "Cancelar" ? "Cerrar" : "Close";
+  close.setAttribute("aria-label", closeLabel);
 
   const background = [];
   for (let node = panel; node !== root; node = node.parentElement) {
@@ -35,7 +38,7 @@ function open(panel) {
     }
   }
 
-  panel.querySelector("input").focus();
+  firstInput.focus();
   function onKey(event) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -44,6 +47,7 @@ function open(panel) {
     }
     if (event.key !== "Tab") return;
     const controls = focusable(panel);
+    if (controls.length === 0) return;
     const first = controls[0];
     const last = controls.at(-1);
     if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
@@ -62,9 +66,12 @@ function open(panel) {
 
 // The Pages repo ships the Freelancer application as a compiled snapshot.
 // Enhance only its mounted invoice form without rewriting the React bundle.
-new MutationObserver(() => {
-  const panel = invoicePanel();
-  if (panel === active?.panel) return;
-  active?.cleanup();
-  active = panel ? { panel, cleanup: open(panel) } : undefined;
-}).observe(root, { childList: true, subtree: true });
+if (root) {
+  new MutationObserver(() => {
+    const panel = invoicePanel();
+    if (panel === active?.panel) return;
+    active?.cleanup();
+    const cleanup = panel && open(panel);
+    active = cleanup ? { panel, cleanup } : undefined;
+  }).observe(root, { childList: true, subtree: true });
+}

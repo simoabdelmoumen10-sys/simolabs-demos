@@ -20,3 +20,18 @@ npx vite build --base=/storefront/
 ```
 
 Then mirror `dist\` into `storefront\` here and push.
+
+## Demo browser regressions
+
+Install the Python test dependency and Playwright Chromium, then run:
+
+```sh
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+python -B -m unittest discover -s tests -p test_demo_regressions.py
+```
+
+To use an already installed browser, set `PLAYWRIGHT_BROWSER_CHANNEL` to a
+Playwright Chromium channel such as `msedge` or `chrome` before running the tests.
+The suite serves this checkout on loopback and uses synthetic data without
+submitting an invoice or entering checkout.
