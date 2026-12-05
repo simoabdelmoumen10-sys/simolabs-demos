@@ -106,6 +106,17 @@ class DemoRegressions(unittest.TestCase):
                 expect(trigger).to_be_focused()
                 print(f"{width}x{height}: field entry, header Cancel/Save wrap, Escape/Cancel return, validation preserved")
 
+    def test_storefront_live_demos_uses_documented_coachos_target(self):
+        for width, height in [(390, 844), (1440, 900)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                response = page.goto(self.base + "/storefront/")
+                self.assertEqual(response.status, 200)
+                link = page.get_by_role("link", name="Live Demos", exact=True)
+                expect(link).to_be_visible()
+                expect(link).to_have_attribute("href", "https://coachos-pro.vercel.app", timeout=800)
+                print(f"{width}x{height}: Live Demos points to the documented CoachOS demo")
+
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
         self.assertEqual(page.goto(self.base + "/__regression_missing__/").status, 404)
