@@ -194,7 +194,7 @@
             <div class="kpi-val" id="vampRatio" style="color:var(--accent);">0.50%</div>
           </div>
         </div>
-        <div id="vampStatus" class="status-pill" style="background:rgba(16,185,129,0.15);color:#34d399;">
+        <div id="vampStatus" role="status" class="status-pill" style="background:rgba(16,185,129,0.15);color:#34d399;">
           COMPLIANT: Below Visa VAMP 0.75% threshold
         </div>
         <p id="recommendation" style="color:var(--muted);font-size:14px;margin-top:16px;"></p>
@@ -253,7 +253,8 @@
 
     function recalc() {
       const reason = document.getElementById("reason").value;
-      const tx = Math.max(1, Number(document.getElementById("monthlyTx").value) || 1);
+      const transactions = document.getElementById("monthlyTx");
+      const tx = transactions.valueAsNumber;
       const disp = Math.max(0, Number(document.getElementById("monthlyDisputes").value) || 0);
 
       let score = baseWin[reason] || 20;
@@ -262,7 +263,6 @@
       });
       score = Math.min(95, score);
 
-      const ratio = (disp / tx) * 100;
       const winEl = document.getElementById("winProb");
       const vampEl = document.getElementById("vampRatio");
       const statusEl = document.getElementById("vampStatus");
@@ -270,6 +270,18 @@
 
       winEl.textContent = score + "%";
       winEl.style.color = score >= 65 ? "var(--emerald)" : score >= 45 ? "var(--amber)" : "var(--danger)";
+      const validTransactions = Number.isFinite(tx) && tx > 0;
+      transactions.setAttribute("aria-invalid", String(!validTransactions));
+      if (!validTransactions) {
+        vampEl.textContent = "Unavailable";
+        statusEl.textContent = "Enter a positive monthly transaction count.";
+        statusEl.style.background = "";
+        statusEl.style.color = "";
+        recEl.textContent = "The dispute ratio requires a transaction count greater than zero.";
+        return;
+      }
+
+      const ratio = (disp / tx) * 100;
       vampEl.textContent = ratio.toFixed(2) + "%";
 
       if (ratio >= 0.75) {
