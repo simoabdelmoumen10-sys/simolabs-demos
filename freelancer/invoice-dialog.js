@@ -2,7 +2,7 @@ const root = document.getElementById("root");
 let active;
 
 function invoicePanel() {
-  const modal = root.querySelector("div.fixed.inset-0.z-50 form");
+  const modal = root?.querySelector("div.fixed.inset-0.z-50 form");
   if (!modal?.querySelector('input[type="number"][min="1"]') ||
       !modal.querySelector('input[type="email"]')) return null;
   return modal.parentElement;
@@ -17,13 +17,15 @@ function focusable(panel) {
 function open(panel) {
   const opener = document.activeElement;
   const heading = panel.querySelector("h2");
-  const close = panel.querySelector('button[type="button"]');
-  const cancel = panel.querySelector('form button[type="button"]');
+  const close = heading?.nextElementSibling?.matches('button[type="button"]')
+    ? heading.nextElementSibling : null;
+  const firstInput = panel.querySelector("form input");
+  if (!root?.contains(panel) || !heading || !close || !firstInput) return;
   heading.id = "demo-invoice-dialog-title";
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-labelledby", heading.id);
-  close.setAttribute("aria-label", cancel.textContent.trim());
+  close.setAttribute("aria-label", "Close invoice dialog");
 
   const background = [];
   for (let node = panel; node !== root; node = node.parentElement) {
@@ -35,7 +37,7 @@ function open(panel) {
     }
   }
 
-  panel.querySelector("input").focus();
+  firstInput.focus();
   function onKey(event) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -46,7 +48,7 @@ function open(panel) {
     const controls = focusable(panel);
     const first = controls[0];
     const last = controls.at(-1);
-    if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    if (first && last && (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -62,9 +64,14 @@ function open(panel) {
 
 // The Pages repo ships the Freelancer application as a compiled snapshot.
 // Enhance only its mounted invoice form without rewriting the React bundle.
-new MutationObserver(() => {
+function refresh() {
   const panel = invoicePanel();
   if (panel === active?.panel) return;
   active?.cleanup();
-  active = panel ? { panel, cleanup: open(panel) } : undefined;
-}).observe(root, { childList: true, subtree: true });
+  const cleanup = panel ? open(panel) : undefined;
+  active = cleanup ? { panel, cleanup } : undefined;
+}
+if (root) {
+  new MutationObserver(refresh).observe(root, { childList: true, subtree: true });
+  refresh();
+}

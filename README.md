@@ -15,8 +15,20 @@ This repo contains **only compiled `dist` output** and the landing page. Applica
 Rebuild locally:
 
 ```powershell
-cd C:\Users\Admin\Projects\Consolidated\Commercial-Studio\00-simolabs-storefront
-npx vite build --base=/storefront/
+cd C:\Users\Admin\projects\active\commercial-studio\00-simolabs-storefront
+npm run build -- --base=./ --mode pages
 ```
 
-Then mirror `dist\` into `storefront\` here and push.
+From this Pages checkout, verify the canonical Hero target against both the
+current Pages entry bundle and the rebuilt output before mirroring:
+
+```powershell
+$source = 'C:\Users\Admin\projects\active\commercial-studio\00-simolabs-storefront'
+python tests/check_storefront_demo.py "$source/src/components/Hero.tsx"
+python tests/check_storefront_demo.py "$source/src/components/Hero.tsx" "$source/dist/index.html"
+```
+
+Stop if either check fails. Only mirror the verified output through the
+approved release procedure. Browser regression tests use Playwright's
+default Chromium; set OMEGA_BROWSER_CHANNEL to chrome or msedge to
+use an installed browser.

@@ -1,5 +1,6 @@
 import functools
 import http.server
+import os
 import threading
 import unittest
 from pathlib import Path
@@ -24,11 +25,12 @@ class DemoRegressions(unittest.TestCase):
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.base = f"http://127.0.0.1:{cls.server.server_port}/simolabs-demos"
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="msedge")
-        cls.addClassCleanup(cls.playwright.stop)
-        cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(cls.server.server_close)
         cls.addClassCleanup(cls.server.shutdown)
+        cls.addClassCleanup(cls.playwright.stop)
+        channel = os.environ.get("OMEGA_BROWSER_CHANNEL")
+        cls.browser = cls.playwright.chromium.launch(**({"channel": channel} if channel else {}))
+        cls.addClassCleanup(cls.browser.close)
 
     def page(self, width, height):
         page = self.browser.new_page(viewport={"width": width, "height": height})
@@ -51,15 +53,20 @@ class DemoRegressions(unittest.TestCase):
                 expect(page.locator("#winProb")).to_have_text("22%")
                 expect(page.locator("#vampRatio")).to_have_text("0.60%")
                 expect(page.locator("#vampStatus")).to_contain_text("WATCHLIST")
+                ratio = page.locator("#vampRatio")
+                valid_color = ratio.evaluate("(el) => getComputedStyle(el).color")
                 transactions.fill("0")
                 expect(page.locator("#vampRatio")).to_have_text("Unavailable", timeout=800)
                 expect(page.locator("#vampStatus")).to_contain_text("positive")
+                self.assertEqual(ratio.evaluate("(el) => el.style.color"), "var(--muted)")
+                self.assertNotEqual(ratio.evaluate("(el) => getComputedStyle(el).color"), valid_color)
                 transactions.fill("")
                 expect(page.locator("#vampRatio")).to_have_text("Unavailable")
                 transactions.fill("1000")
                 expect(page.locator("#vampRatio")).to_have_text("0.60%")
                 expect(page.locator("#vampStatus")).to_contain_text("WATCHLIST")
-                print(f"{width}x{height}: 0.60% / WATCHLIST, zero and blank unavailable")
+                self.assertEqual(ratio.evaluate("(el) => getComputedStyle(el).color"), valid_color)
+                print(f"{width}x{height}: 0.60% WATCHLIST, zero/blank muted, valid style restored")
 
     def test_invoice_dialog_focus_and_validation(self):
         for width, height in [(390, 844), (1440, 900)]:
@@ -79,7 +86,7 @@ class DemoRegressions(unittest.TestCase):
                 first_input = dialog.locator("input").first
                 expect(first_input).to_be_focused()
                 close = dialog.locator("h2 + button")
-                expect(close).to_have_accessible_name("Cancel")
+                expect(close).to_have_accessible_name("Close invoice dialog")
                 save = dialog.get_by_role("button", name="Save")
                 page.keyboard.press("Shift+Tab")
                 expect(close).to_be_focused()
@@ -104,7 +111,7 @@ class DemoRegressions(unittest.TestCase):
                 page.keyboard.press("Enter")
                 expect(dialog).to_have_count(0)
                 expect(trigger).to_be_focused()
-                print(f"{width}x{height}: field entry, header Cancel/Save wrap, Escape/Cancel return, validation preserved")
+                print(f"{width}x{height}: field entry, header Close/Save wrap, Escape/Cancel return, validation preserved")
 
     def test_storefront_live_demos_uses_documented_coachos_target(self):
         for width, height in [(390, 844), (1440, 900)]:
@@ -116,6 +123,24 @@ class DemoRegressions(unittest.TestCase):
                 expect(link).to_be_visible()
                 expect(link).to_have_attribute("href", "https://coachos-pro.vercel.app", timeout=800)
                 print(f"{width}x{height}: Live Demos points to the documented CoachOS demo")
+
+    def test_invoice_enhancer_ignores_incomplete_markup(self):
+        for width, height in [(390, 844), (1440, 900)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(self.base + "/chargeback/")
+                script = Path(__file__).resolve().parents[1] / "freelancer" / "invoice-dialog.js"
+                page.set_content("<main>No root present</main>")
+                page.add_script_tag(path=str(script))
+                page.reload()
+                page.set_content('<main id="root"><div class="fixed inset-0 z-50"><section>'
+                                 '<form><input min="1" type="number"><input type="email">'
+                                 '</form></section></div></main>')
+                page.add_script_tag(path=str(script))
+                expect(page.get_by_role("dialog")).to_have_count(0)
+                self.assertEqual(errors, [])
 
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
