@@ -275,7 +275,7 @@
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <a href="../storefront/" style="color:#cbd5e1;text-decoration:none;padding:6px 12px;border:1px solid #475569;border-radius:6px;font-size:13px;">Storefront</a>
-      <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" style="background:#ec4899;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;">Buy Full Kit &mdash; $29</a>
+      <a href="../storefront/#/products/beauty-pro-os" data-i18n="kitInquiry" style="display:inline-flex;align-items:center;min-height:44px;background:#fce7f3;color:#831843;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;">Ask about the full kit</a>
     </div>
   </div>
   <header>
@@ -594,6 +594,7 @@
       en: {
         appTitle: "Beauty-Pro Business OS",
         appSubtitle: "Offline-First Salon, Lash, Brow & Esthetician Suite",
+        kitInquiry: "Ask about the full kit",
         tabProfit: "Profit & Margin",
         tabIntake: "Client Intake & Consent",
         tabLoyalty: "Loyalty & Rebooking",
@@ -667,6 +668,7 @@
       es: {
         appTitle: "Beauty-Pro Business OS",
         appSubtitle: "Suite Offline para Salones, Pestañas, Cejas y Estética",
+        kitInquiry: "Consultar por el kit completo",
         tabProfit: "Ganancia y Margen",
         tabIntake: "Ficha y Consentimiento",
         tabLoyalty: "Fidelidad y Citas",
@@ -743,6 +745,7 @@
 
     function setLang(lang) {
       currentLang = lang;
+      document.documentElement.lang = lang;
       localStorage.setItem("bp_lang", lang);
       document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
       document.getElementById("btn-lang-es").classList.toggle("active", lang === "es");
@@ -871,18 +874,25 @@
       `;
     }
 
+    function todayLocal() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${now.getFullYear()}-${month}-${day}`;
+    }
+
     function addLoyaltyVisit() {
       const name = document.getElementById("l-name").value.trim();
       const service = document.getElementById("l-service").value.trim() || "Beauty Service";
-      const dateStr = document.getElementById("l-date").value || new Date().toISOString().slice(0, 10);
+      const dateStr = document.getElementById("l-date").value || todayLocal();
       const weeks = parseInt(document.getElementById("l-weeks").value, 10) || 3;
       const spend = parseFloat(document.getElementById("l-spend").value) || 0;
       if (!name) return;
 
       const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]");
       const existing = list.find(c => c.name.toLowerCase() === name.toLowerCase());
-      const nextDate = new Date(dateStr + "T00:00:00");
-      nextDate.setDate(nextDate.getDate() + weeks * 7);
+      const nextDate = new Date(dateStr + "T00:00:00Z");
+      nextDate.setUTCDate(nextDate.getUTCDate() + weeks * 7);
       const nextDue = nextDate.toISOString().slice(0, 10);
 
       if (existing) {
@@ -909,7 +919,7 @@
       const q = (document.getElementById("l-search").value || "").toLowerCase();
       const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]")
         .filter(c => c.name.toLowerCase().includes(q) || c.service.toLowerCase().includes(q));
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayLocal();
       const tbody = document.getElementById("loyalty-body");
       tbody.innerHTML = list.map(c => {
         const isDue = c.nextDue <= today;
@@ -968,7 +978,7 @@
       return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
 
-    document.getElementById("l-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("l-date").value = todayLocal();
     setLang(currentLang);
     calcProfit();
     renderServiceMenu();
