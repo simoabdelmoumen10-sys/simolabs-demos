@@ -227,7 +227,11 @@ class DemoRegressions(unittest.TestCase):
         dialog = page.get_by_role("dialog")
         expect(dialog).to_be_visible()
         expect(page.locator("#modalMeta")).to_contain_text("DP-001")
-        expect(page.locator("#modalBuyBtn")).to_have_attribute("href", "https://aitoolsos.gumroad.com")
+        inquiry = dialog.get_by_role("link", name="Ask about buying this download")
+        expect(inquiry).to_have_attribute(
+            "href",
+            "mailto:support@simolabs.studio?subject=SimoLabs%20purchase%20inquiry%20%E2%80%94%20DP-001%20%E2%80%94%20Lash%20Extension%20Time%20%26%20Fill%20Profit%20Calculator",
+        )
         self.assertEqual(errors, [])
 
     def test_missing_route_remains_missing(self):

@@ -249,19 +249,9 @@ function openModal(product, triggerEl = null) {
   updateOutput();
   els.modal.hidden = false;
 
-  if (els.whatsappShareBtn && els.whatsappShareBtn.parentElement) {
-    let buyBtn = document.getElementById("modalBuyBtn");
-    if (!buyBtn) {
-      buyBtn = document.createElement("a");
-      buyBtn.id = "modalBuyBtn";
-      buyBtn.className = "btn btn-primary";
-      buyBtn.target = "_blank";
-      buyBtn.rel = "noopener noreferrer";
-      buyBtn.href = "https://aitoolsos.gumroad.com";
-      els.whatsappShareBtn.parentElement.appendChild(buyBtn);
-    }
-    buyBtn.textContent = `Get Full Standalone ZIP / Buy (${product.priceLabel})`;
-  }
+  const inquiry = document.getElementById("modalProductInquiry");
+  const subject = encodeURIComponent(`SimoLabs purchase inquiry — ${product.id} — ${product.title}`);
+  inquiry.href = `mailto:support@simolabs.studio?subject=${subject}`;
 
   const url = new URL(window.location.href);
   url.searchParams.set("tool", product.id);
