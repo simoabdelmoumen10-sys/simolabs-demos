@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="rose-quartz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom &amp; Fete Studio — 30-Product Lifestyle, Beauty &amp; Celebration Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title serif">Bloom &amp; Fete Studio</span>
+          <span class="brand-sub">30 Interactive Calculators, Planners &amp; Event Kits</span>
+        </span>
+      </a>
+
+      <div class="theme-switcher" role="group" aria-label="Studio theme switcher">
+        <button class="theme-btn active" data-theme-btn="rose-quartz" type="button">Rose Quartz</button>
+        <button class="theme-btn" data-theme-btn="matcha-cream" type="button">Matcha Cream</button>
+        <button class="theme-btn" data-theme-btn="lavender-silk" type="button">Lavender Silk</button>
+        <button class="theme-btn" data-theme-btn="noir-blush" type="button">Noir Blush</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        Zero-Build Offline &amp; Online Studio • 30 Interactive Tools
+      </div>
+      <h1>Design Your Glow-Up, Salon, Boutique &amp; Celebrations</h1>
+      <p>
+        Every card opens a live interactive calculator, persistent checklist, WhatsApp RSVP/share generator, and printable PDF card.
+      </p>
+      <div class="hero-stats">
+        <span><strong>30</strong> Interactive Tools</span>
+        <span><strong>5</strong> Curated Categories</span>
+        <span><strong>4</strong> Luxury Themes</span>
+        <span><strong>100%</strong> Offline-Ready</span>
+      </div>
+    </section>
+
+    <section class="container controls" aria-label="Filter and search tools">
+      <div class="search-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search 30 tools (e.g. salon, wedding, pilates, eid, ugc)..." aria-label="Search tools" />
+      </div>
+      <div id="filterPills" class="filter-pills" role="tablist" aria-label="Product categories"></div>
+    </section>
+
+    <section class="container" aria-label="Product catalog">
+      <div id="catalogGrid" class="catalog-grid"></div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Bundle Pricing Ladder</h2>
+          <p>Start with free tools, grab a single template, or unlock all 30 tools in one studio vault.</p>
+        </div>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <span class="card-cat">Starter</span>
+            <h3 class="serif">Single Tool</h3>
+            <div class="price-amount">$9 – $15</div>
+            <ul class="price-list">
+              <li>1 interactive calculator + checklist</li>
+              <li>Offline HTML5 + localStorage save</li>
+              <li>Printable PDF card export</li>
+            </ul>
+            <a class="btn btn-outline" href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener noreferrer">Browse on Gumroad</a>
+          </article>
+
+          <article class="price-card featured">
+            <span class="card-cat">Best Value • All 30 Tools</span>
+            <h3 class="serif">Bloom &amp; Fete Full Studio</h3>
+            <div class="price-amount">$39</div>
+            <ul class="price-list">
+              <li>All 30 calculators, planners &amp; event kits</li>
+              <li>All 4 luxury themes + WhatsApp RSVP builder</li>
+              <li>Lifetime offline &amp; local studio license</li>
+            </ul>
+            <a class="btn btn-primary" href="https://buy.stripe.com/eVqaEZgsa1zl1LA4OR9bO0h" target="_blank" rel="noopener noreferrer">Unlock Full Studio ($39)</a>
+          </article>
+
+          <article class="price-card">
+            <span class="card-cat">Commercial</span>
+            <h3 class="serif">Studio &amp; Boutique Pack</h3>
+            <div class="price-amount">$29 Bundle</div>
+            <ul class="price-list">
+              <li>Category-specific 5-to-9 tool packs</li>
+              <li>Client-ready PDF &amp; WhatsApp templates</li>
+              <li>Instant digital delivery</li>
+            </ul>
+            <a class="btn btn-outline" href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener noreferrer">View Bundles on Gumroad</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>Bloom &amp; Fete Studio &copy; 2026 SimoLabs. Works 100% online &amp; offline.</p>
+  </footer>
+
+  <!-- Live Tool Studio Modal -->
+  <div id="studioModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span id="modalCategory" class="card-cat">Category</span>
+          <h2 id="modalTitle" class="serif" style="margin-top:8px;">Tool Title</h2>
+        </div>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close studio modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="modalSummary" style="color:var(--text-muted); margin-top:0;"></p>
+
+      <div class="studio-grid">
+        <div>
+          <h3 class="serif" style="font-size:1.05rem; margin-bottom:10px;">Live Inputs</h3>
+          <div id="modalInputs"></div>
+        </div>
+
+        <div>
+          <div class="result-box">
+            <h4>Live Calculation / Output</h4>
+            <div id="modalOutput" class="result-output mono"></div>
+          </div>
+
+          <h3 class="serif" style="font-size:1.05rem; margin-bottom:8px;">Action Checklist</h3>
+          <ul id="modalChecklist" class="checklist"></ul>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <a id="whatsappShareBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+          Share / RSVP via WhatsApp
+        </a>
+        <button id="printCardBtn" class="btn btn-outline" type="button">
+          Print / Save PDF Card
+        </button>
+        <button id="resetToolBtn" class="btn btn-outline" type="button">
+          Reset Saved Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

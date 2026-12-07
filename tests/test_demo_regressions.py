@@ -163,6 +163,40 @@ class DemoRegressions(unittest.TestCase):
                 expect(link).to_have_attribute("href", "https://coachos-pro.vercel.app", timeout=800)
                 print(f"{width}x{height}: Live Demos points to the documented CoachOS demo")
 
+    def test_freelancer_and_designtoken_gumroad_routes_from_hub(self):
+        for width, height in [(390, 844), (1280, 800)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                self.assertEqual(page.goto(self.base + "/").status, 200)
+                freelancer = page.locator("article").filter(has_text="Freelancer Command OS")
+                expect(freelancer.get_by_role("link", name="Get Solo OS ($29)")).to_have_attribute(
+                    "href",
+                    "https://aitoolsos.gumroad.com/l/freelancer-command-os?utm_source=simolabs"
+                    "&utm_medium=demo_hub&utm_campaign=freelancer_command_os",
+                )
+                designtoken = page.locator("article").filter(has_text="DesignToken Pro")
+                expect(designtoken.get_by_role("link", name="Get Kit ($19)")).to_have_attribute(
+                    "href",
+                    "https://aitoolsos.gumroad.com/l/designtoken-pro?utm_source=simolabs"
+                    "&utm_medium=demo_hub&utm_campaign=designtoken_pro",
+                )
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_bloom_fete_studio_from_demo_hub(self):
+        for width, height in [(390, 844), (1280, 800)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                self.assertEqual(page.goto(self.base + "/").status, 200)
+                bloom = page.locator("article").filter(has_text="Bloom & Fête 30-Product Studio")
+                bloom.get_by_role("link", name="Open 30-Tool Studio").press("Enter")
+                expect(page.locator("#catalogGrid > *")).to_have_count(30, timeout=2000)
+                page.locator("[data-theme-btn='matcha-cream']").click()
+                expect(page.locator("html")).to_have_attribute("data-theme", "matcha-cream")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(errors, [])
+
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
         self.assertEqual(page.goto(self.base + "/__regression_missing__/").status, 404)
