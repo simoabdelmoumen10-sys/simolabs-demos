@@ -197,6 +197,28 @@ class DemoRegressions(unittest.TestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                 self.assertEqual(errors, [])
 
+    def test_vault_100_studio_from_demo_hub(self):
+        for width, height in [(320, 750), (390, 844), (1280, 800)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                self.assertEqual(page.goto(self.base + "/").status, 200)
+                vault = page.locator("article").filter(has_text="SimoLabs 100-Product Sovereign Vault")
+                vault.get_by_role("link", name="Open 100-Tool Vault").press("Enter")
+                expect(page.locator("#catalogGrid > *")).to_have_count(100, timeout=3000)
+                page.locator("[data-theme-btn='obsidian-gold']").click()
+                expect(page.locator("html")).to_have_attribute("data-theme", "obsidian-gold")
+                page.locator("[data-product-id='DP-001'] button").click()
+                dialog = page.get_by_role("dialog")
+                expect(dialog).to_be_visible()
+                dialog.locator("input[type=number]").first.fill("0")
+                expect(page.locator("#modalOutput")).not_to_contain_text("NaN")
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(errors, [])
+
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
         self.assertEqual(page.goto(self.base + "/__regression_missing__/").status, 404)
