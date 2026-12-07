@@ -248,10 +248,33 @@ function openModal(product, triggerEl = null) {
 
   updateOutput();
   els.modal.hidden = false;
+
+  if (els.whatsappShareBtn && els.whatsappShareBtn.parentElement) {
+    let buyBtn = document.getElementById("modalBuyBtn");
+    if (!buyBtn) {
+      buyBtn = document.createElement("a");
+      buyBtn.id = "modalBuyBtn";
+      buyBtn.className = "btn btn-primary";
+      buyBtn.target = "_blank";
+      buyBtn.rel = "noopener noreferrer";
+      buyBtn.href = "https://aitoolsos.gumroad.com";
+      els.whatsappShareBtn.parentElement.appendChild(buyBtn);
+    }
+    buyBtn.textContent = `Get Full Standalone ZIP / Buy (${product.priceLabel})`;
+  }
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("tool", product.id);
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
 
 function closeModal() {
   els.modal.hidden = true;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("tool")) {
+    url.searchParams.delete("tool");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
   if (state.lastTrigger && typeof state.lastTrigger.focus === "function") {
     state.lastTrigger.focus();
   }
@@ -275,3 +298,9 @@ els.printCardBtn.addEventListener("click", () => window.print());
 applyTheme(state.theme);
 renderPills();
 renderCatalog();
+
+const initialToolId = new URLSearchParams(window.location.search).get("tool");
+if (initialToolId) {
+  const matched = PRODUCTS.find((p) => p.id.toLowerCase() === initialToolId.trim().toLowerCase());
+  if (matched) openModal(matched);
+}

@@ -219,6 +219,17 @@ class DemoRegressions(unittest.TestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                 self.assertEqual(errors, [])
 
+    def test_vault_100_tool_query_param_auto_opens_modal(self):
+        page = self.page(1280, 800)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        self.assertEqual(page.goto(self.base + "/vault-100/?tool=DP-001").status, 200)
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        expect(page.locator("#modalMeta")).to_contain_text("DP-001")
+        expect(page.locator("#modalBuyBtn")).to_have_attribute("href", "https://aitoolsos.gumroad.com")
+        self.assertEqual(errors, [])
+
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
         self.assertEqual(page.goto(self.base + "/__regression_missing__/").status, 404)
