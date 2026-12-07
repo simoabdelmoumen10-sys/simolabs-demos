@@ -37,6 +37,26 @@ class DemoRegressions(unittest.TestCase):
                    if route.request.url.startswith(self.base + "/") else route.abort())
         return page
 
+    def test_brow_price_check_from_demo_hub(self):
+        for width, height in [(320, 750), (1280, 800)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                self.assertEqual(page.goto(self.base + "/").status, 200)
+                brow = page.locator("article").filter(has_text="Brow Price Check")
+                brow.get_by_role("link", name="Check appointment pricing").press("Enter", timeout=1500)
+                expect(page.locator("#left")).to_have_text("$14.00")
+                page.get_by_label("Client price", exact=False).fill("15")
+                expect(page.locator("#left")).to_have_text("-$6.00")
+                page.get_by_label("Service + cleanup", exact=False).fill("0")
+                expect(page.locator("#left")).to_have_text("—")
+                page.get_by_label("Service + cleanup", exact=False).fill("45")
+                expect(page.locator("#left")).to_have_text("-$6.00")
+                expect(page.get_by_role("link", name="Brow Service Menu Studio", exact=False)).to_have_attribute(
+                    "href", "https://aitoolsos.gumroad.com/l/brow-service-menu-studio?utm_source=brow_price_check"
+                    "&utm_medium=referral&utm_campaign=brow_price_reality",
+                )
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
     def test_market_rebook_from_demo_hub(self):
         for width, height in [(390, 844), (1280, 800)]:
             with self.subTest(width=width):
