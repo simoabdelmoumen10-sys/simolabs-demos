@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare two craft fairs by what you kept after expenses and how much you earned per hour. Free bilingual Market Rebook sample.">
+<title>Compare two craft fairs | Market Rebook</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #18372d; background: #f4efe5; line-height: 1.55; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 57rem; padding: 2rem 1rem 4rem; margin: auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #9caf9c; padding-bottom: .8rem; }
+  h1 { font: 500 clamp(2.25rem, 6vw, 4rem)/1.07 Georgia, serif; margin: 1.8rem 0 .5rem; }
+  p { max-width: 65ch; }
+  .events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  fieldset { min-width: 0; border: 1px solid #9caf9c; padding: 1rem; border-radius: 12px; background: #fffcf6; }
+  legend { font-weight: bold; padding: 0 .4rem; }
+  label { display: block; margin-bottom: .65rem; }
+  input { display: block; width: 100%; font: inherit; color: inherit; margin-top: .2rem; border: 1px solid #6a8274; border-radius: 6px; background: #fff; padding: .5rem; }
+  button, .buy { display: inline-block; background: #174736; color: white; border: 1px solid #174736; font: inherit; font-weight: 650; border-radius: 6px; padding: .55rem .75rem; cursor: pointer; }
+  .buy { text-decoration: none; }
+  button[aria-pressed="false"] { background: transparent; color: #174736; }
+  :focus-visible { outline: 3px solid #97502d; outline-offset: 3px; }
+  form > button { margin-top: .85rem; }
+  output { display: block; margin-top: 1rem; padding: .9rem; background: #deebdd; border-radius: 8px; font-weight: 650; white-space: pre-line; }
+  footer { margin-top: 1.6rem; border-top: 1px solid #9caf9c; padding-top: .5rem; }
+  @media (max-width: 37rem) { .events { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <header><strong>Market Rebook</strong><div><button id="en" type="button" lang="en" aria-pressed="true">English</button> <button id="es" type="button" lang="es" aria-pressed="false">Español</button></div></header>
+  <h1 data-copy="heading">Which fair earned more per hour?</h1>
+  <p data-copy="intro">Compare two markets with your own numbers. Use the same currency for both. The example below uses fictional figures.</p>
+  <form id="form">
+    <div class="events">
+      <fieldset>
+        <legend data-copy="a">Fair A</legend>
+        <label><span data-copy="sales">Sales after refunds</span><input name="aSales" type="number" step="0.01" min="0" max="100000000" required value="520"></label>
+        <label><span data-copy="costs">Total costs, including sold stock and fees</span><input name="aCosts" type="number" step="0.01" min="0" max="100000000" required value="194"></label>
+        <label><span data-copy="hours">Total hours, from prep to cleanup</span><input name="aHours" type="number" step="0.01" min="0.01" max="100000" required value="8"></label>
+      </fieldset>
+      <fieldset>
+        <legend data-copy="b">Fair B</legend>
+        <label><span data-copy="sales">Sales after refunds</span><input name="bSales" type="number" step="0.01" min="0" max="100000000" required value="420"></label>
+        <label><span data-copy="costs">Total costs, including sold stock and fees</span><input name="bCosts" type="number" step="0.01" min="0" max="100000000" required value="114"></label>
+        <label><span data-copy="hours">Total hours, from prep to cleanup</span><input name="bHours" type="number" step="0.01" min="0.01" max="100000" required value="6"></label>
+      </fieldset>
+    </div>
+    <button data-copy="compare">Compare fairs</button>
+    <output id="result" aria-live="polite">Fair A · 326.00 net · 40.75 per hour
+Fair B · 306.00 net · 51.00 per hour</output>
+  </form>
+  <footer>
+    <p data-copy="full">Compare up to 30 events in the full workbook for desktop Excel. Includes English and Spanish files and quick-start guides.</p>
+    <a class="buy" id="buy" href="https://aitoolsos.gumroad.com/l/market-rebook?utm_source=simolabs&amp;utm_medium=sample&amp;utm_campaign=market_rebook&amp;utm_content=en" data-copy="buy">Get Market Rebook · US$9</a>
+  </footer>
+</main>
+<script>
+  const copy = {
+    en: { heading: 'Which fair earned more per hour?', intro: 'Compare two markets with your own numbers. Use the same currency for both. The example below uses fictional figures.', a: 'Fair A', b: 'Fair B', sales: 'Sales after refunds', costs: 'Total costs, including sold stock and fees', hours: 'Total hours, from prep to cleanup', compare: 'Compare fairs', full: 'Compare up to 30 events in the full workbook for desktop Excel. Includes English and Spanish files and quick-start guides.', buy: 'Get Market Rebook · US$9', net: 'net', hourly: 'per hour', pending: 'Enter valid figures to compare both fairs.' },
+    es: { heading: '¿Qué feria te dejó más por hora?', intro: 'Compara dos bazares con tus propios datos. Usa la misma moneda en ambos. El ejemplo usa cifras ficticias.', a: 'Feria A', b: 'Feria B', sales: 'Ventas después de devoluciones', costs: 'Costos totales, incluida la mercancía vendida y las comisiones', hours: 'Horas totales, de la preparación al desmontaje', compare: 'Comparar ferias', full: 'Compara hasta 30 eventos con el archivo completo para Excel de escritorio. Incluye archivos y guías rápidas en español e inglés.', buy: 'Obtener Market Rebook · US$9', net: 'netos', hourly: 'por hora', pending: 'Ingresa cifras válidas para comparar ambas ferias.' }
+  };
+  const form = document.querySelector('#form');
+  const result = document.querySelector('#result');
+  const buy = document.querySelector('#buy');
+  function compare() {
+    const language = document.documentElement.lang;
+    const labels = copy[language];
+    if (!form.matches(':valid')) {
+      result.textContent = labels.pending;
+      return;
+    }
+    const format = new Intl.NumberFormat(language === 'es' ? 'es-MX' : 'en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    result.textContent = ['a', 'b'].map(key => {
+      const cents = name => Math.round(form.elements.namedItem(key + name).valueAsNumber * 100);
+      const net = (cents('Sales') - cents('Costs')) / 100;
+      const hours = form.elements.namedItem(key + 'Hours').valueAsNumber;
+      return `${labels[key]} · ${format.format(net)} ${labels.net} · ${format.format(net / hours)} ${labels.hourly}`;
+    }).join('\n');
+  }
+  for (const language of Object.keys(copy)) {
+    document.getElementById(language).addEventListener('click', () => {
+      document.documentElement.lang = language;
+      document.title = `${copy[language].heading} | Market Rebook`;
+      for (const button of document.querySelectorAll('header button')) button.setAttribute('aria-pressed', String(button.id === language));
+      for (const element of document.querySelectorAll('[data-copy]')) element.textContent = copy[language][element.dataset.copy];
+      const url = new URL(buy.href);
+      url.searchParams.set('utm_content', language);
+      buy.href = url.href;
+      compare();
+    });
+  }
+  form.addEventListener('input', () => { result.textContent = ''; });
+  form.addEventListener('submit', event => { event.preventDefault(); compare(); });
+</script>
+</html>

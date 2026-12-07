@@ -37,6 +37,32 @@ class DemoRegressions(unittest.TestCase):
                    if route.request.url.startswith(self.base + "/") else route.abort())
         return page
 
+    def test_market_rebook_from_demo_hub(self):
+        for width, height in [(390, 844), (1280, 800)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                self.assertEqual(page.goto(self.base + "/").status, 200)
+                beauty = page.locator("article").filter(has_text="Beauty-Pro Business OS")
+                expect(beauty.get_by_role("link", name="Ask about the kit")).to_have_attribute(
+                    "href", "storefront/#/products/beauty-pro-os", timeout=1200
+                )
+                market = page.locator("article").filter(has_text="Market Rebook")
+                market.get_by_role("link", name="Try the calculator").press("Enter")
+                expect(page.locator("#result")).to_contain_text("40.75 per hour")
+                page.get_by_role("button", name="Español").press("Enter")
+                expect(page.locator("html")).to_have_attribute("lang", "es")
+                expect(page.locator("#result")).to_contain_text("51.00 por hora")
+                checkout = page.get_by_role("link", name="Obtener Market Rebook")
+                expect(checkout).to_have_attribute(
+                    "href",
+                    "https://aitoolsos.gumroad.com/l/market-rebook?utm_source=simolabs"
+                    "&utm_medium=sample&utm_campaign=market_rebook&utm_content=es",
+                )
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(errors, [])
+
     def test_chargeback_valid_and_zero_transaction_counts(self):
         for width, height in [(390, 844), (1440, 900)]:
             with self.subTest(width=width):
