@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chargeback Defense — Stripe Dispute Win-Probability &amp; Visa VAMP 0.75% Calculator | SimoLabs</title>
-  <meta name="description" content="Calculate your Stripe dispute win probability and Visa VAMP 0.75% compliance threshold. Deploy Chargeback Defense Desk ($49), Webhook Sprint ($125), or Done-With-You Pilot ($490)." />
+  <title>Chargeback Defense — Evidence Checklist &amp; Fraud and Dispute Ratio | SimoLabs</title>
+  <meta name="description" content="Estimate a fraud and dispute ratio and review which evidence you have. This demo does not predict dispute outcomes or determine Visa compliance. Deploy Chargeback Defense Desk ($49), Webhook Sprint ($125), or Done-With-You Pilot ($490)." />
   <style>
     :root {
       --bg: #0b1120;
@@ -146,14 +146,14 @@
 
   <main class="container">
     <section class="hero">
-      <span class="badge">Visa VAMP 0.75% Threshold &amp; Stripe Dispute Simulator</span>
-      <h1>Know Your Dispute Win Probability Before You Submit Evidence</h1>
-      <p>Run client-side Stripe dispute scoring and Visa Acquirer Monitoring Program (VAMP) 0.75% ratio checks, then deploy our live recovery desk.</p>
+      <span class="badge">Evidence Checklist &amp; Ratio Demo</span>
+      <h1>Check your dispute evidence before you submit it</h1>
+      <p>Estimate the ratio from your own counts and see which evidence you have. The checklist score is illustrative, not a prediction of whether you’ll win.</p>
     </section>
 
     <section class="grid-2">
       <div class="card">
-        <h2>Dispute &amp; VAMP Inputs</h2>
+        <h2>Dispute and fraud inputs</h2>
         <div class="field">
           <label for="reason">Stripe Dispute Reason Code</label>
           <select id="reason">
@@ -164,12 +164,12 @@
           </select>
         </div>
         <div class="field">
-          <label for="monthlyTx">Monthly Card Transactions (Count)</label>
-          <input type="number" id="monthlyTx" value="1200" min="10" />
+          <label for="monthlyTx">Settled Visa card-not-present transactions this month</label>
+          <input type="number" id="monthlyTx" value="1200" min="1" step="1" />
         </div>
         <div class="field">
-          <label for="monthlyDisputes">Monthly Disputes + TC40 Fraud Alerts (Count)</label>
-          <input type="number" id="monthlyDisputes" value="6" min="0" />
+          <label for="monthlyDisputes">Eligible fraud reports (TC40) plus disputes (TC15) this month</label>
+          <input type="number" id="monthlyDisputes" value="6" min="0" step="1" />
         </div>
         <div class="field">
           <label>Evidence Signals Available</label>
@@ -186,17 +186,18 @@
         <h2>Live Assessment</h2>
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-label">Win Probability</div>
-            <div class="kpi-val" id="winProb" style="color:var(--emerald);">74%</div>
+            <div class="kpi-label">Evidence checklist points</div>
+            <div class="kpi-val" id="winProb" style="color:var(--emerald);">—</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Visa VAMP Ratio</div>
-            <div class="kpi-val" id="vampRatio" style="color:var(--accent);">0.50%</div>
+            <div class="kpi-label">Estimated fraud and dispute ratio</div>
+            <div class="kpi-val" id="vampRatio" style="color:var(--accent);">—</div>
           </div>
         </div>
-        <div id="vampStatus" role="status" class="status-pill" style="background:rgba(16,185,129,0.15);color:#34d399;">
-          COMPLIANT: Below Visa VAMP 0.75% threshold
+        <div id="vampStatus" role="status" class="status-pill">
+          Enter the counts to estimate your ratio.
         </div>
+        <p style="color:var(--muted);font-size:14px;margin-top:16px;"><a href="https://corporate.visa.com/content/dam/VCOM/corporate/visa-perspectives/security-and-trust/documents/visa-acquirer-monitoring-program-facts-sheet-2025.pdf" style="color:var(--accent);">Visa VAMP reference</a>: The thresholds depend on the region and whether they apply to the merchant or the acquirer.</p>
         <p id="recommendation" style="color:var(--muted);font-size:14px;margin-top:16px;"></p>
       </div>
     </section>
@@ -208,7 +209,7 @@
           <div class="price-num">$49</div>
           <ul>
             <li>Dispute evidence templates (EN/ES/FR)</li>
-            <li>Visa VAMP 0.75% tracker &amp; checklist</li>
+            <li>Fraud and dispute ratio tracker &amp; checklist</li>
             <li>Stripe Radar rule presets</li>
           </ul>
         </div>
@@ -255,7 +256,8 @@
       const reason = document.getElementById("reason").value;
       const transactions = document.getElementById("monthlyTx");
       const tx = transactions.valueAsNumber;
-      const disp = Math.max(0, Number(document.getElementById("monthlyDisputes").value) || 0);
+      const events = document.getElementById("monthlyDisputes");
+      const disp = events.valueAsNumber;
 
       let score = baseWin[reason] || 20;
       document.querySelectorAll(".sig:checked").forEach(cb => {
@@ -268,17 +270,21 @@
       const statusEl = document.getElementById("vampStatus");
       const recEl = document.getElementById("recommendation");
 
-      winEl.textContent = score + "%";
+      winEl.textContent = String(score);
       winEl.style.color = score >= 65 ? "var(--emerald)" : score >= 45 ? "var(--amber)" : "var(--danger)";
-      const validTransactions = Number.isFinite(tx) && tx > 0;
+      const validTransactions = Number.isSafeInteger(tx) && tx > 0;
+      const validEvents = Number.isSafeInteger(disp) && disp >= 0;
+      events.setAttribute("aria-invalid", String(!validEvents));
       transactions.setAttribute("aria-invalid", String(!validTransactions));
-      if (!validTransactions) {
+      if (!validTransactions || !validEvents) {
         vampEl.textContent = "Unavailable";
         vampEl.style.color = "var(--muted)";
-        statusEl.textContent = "Enter a positive monthly transaction count.";
+        statusEl.textContent = !validTransactions
+          ? "Enter a positive whole number of settled transactions."
+          : "Enter a whole number of fraud reports and disputes (zero or more).";
         statusEl.style.background = "";
         statusEl.style.color = "";
-        recEl.textContent = "The dispute ratio requires a transaction count greater than zero.";
+        recEl.textContent = "";
         return;
       }
 
@@ -286,22 +292,8 @@
       vampEl.textContent = ratio.toFixed(2) + "%";
       vampEl.style.color = "var(--accent)";
 
-      if (ratio >= 0.75) {
-        statusEl.textContent = "AT RISK: Above Visa VAMP 0.75% threshold (" + ratio.toFixed(2) + "%)";
-        statusEl.style.background = "rgba(239, 68, 68, 0.16)";
-        statusEl.style.color = "#fca5a5";
-        recEl.textContent = "Immediate action recommended: enable pre-dispute alerts, tighten Stripe Radar rules, and deploy automated evidence packets.";
-      } else if (ratio >= 0.5) {
-        statusEl.textContent = "WATCHLIST: Approaching Visa VAMP 0.75% (" + ratio.toFixed(2) + "%)";
-        statusEl.style.background = "rgba(245, 158, 11, 0.16)";
-        statusEl.style.color = "#fcd34d";
-        recEl.textContent = "You are currently compliant, but within 0.25% of the VAMP threshold. Add usage logs and Radar rules to lock in margin.";
-      } else {
-        statusEl.textContent = "COMPLIANT: Safely below Visa VAMP 0.75% (" + ratio.toFixed(2) + "%)";
-        statusEl.style.background = "rgba(16, 185, 129, 0.15)";
-        statusEl.style.color = "#34d399";
-        recEl.textContent = "Healthy dispute ratio. Focus on maximizing evidence win-rate on incoming chargebacks.";
-      }
+      statusEl.textContent = "Estimate only — not a Visa compliance determination.";
+      recEl.textContent = "Confirm eligible counts, exclusions and applicable thresholds with your payment processor.";
     }
 
     document.getElementById("reason").addEventListener("change", recalc);
