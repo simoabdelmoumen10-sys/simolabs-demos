@@ -1,3 +1,5 @@
+![SimoLabs — Offline business tools. Buy once, own forever.](assets/og/storefront-1280x640.png)
+
 # SimoLabs — Offline Business Tools, Live Demos
 
 **Free bilingual (EN · ES) demos in your browser. Paid kits are one-time downloads — no subscription, no account, your data never leaves the device.**
