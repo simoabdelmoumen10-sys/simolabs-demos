@@ -37,6 +37,36 @@ class DemoRegressions(unittest.TestCase):
                    if route.request.url.startswith(self.base + "/") else route.abort())
         return page
 
+    def test_freight_pilot_estimates(self):
+        for width in (320, 1280):
+            with self.subTest(width=width):
+                page = self.page(width, 800)
+                self.assertEqual(page.goto(self.base + "/freight-roi/").status, 200)
+                self.assertEqual(page.inner_text("#kpiMonthly"), "$8,515.20")
+                page.fill("#errRate", "0")
+                page.fill("#autoPct", "0")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "-$510")
+                self.assertEqual(page.inner_text("#ctaNet"), "-$7,620/yr")
+                self.assertEqual(page.inner_text("#kpiPayback"), "No payback")
+                page.fill("#errRate", "0.5")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "$0")
+                self.assertEqual(page.inner_text("#kpiPayback"), "No payback")
+                page.fill("#autoPct", "100")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "$5,040")
+                self.assertEqual(page.inner_text("#kpiPayback"), "9 days")
+                page.fill("#hourly", "0.00001")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "< $0.01")
+                page.fill("#hourly", "28")
+                page.fill("#autoPct", "101")
+                self.assertEqual(page.inner_text("#ctaNet"), "—")
+                page.fill("#autoPct", "")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "—")
+                page.fill("#autoPct", "5")
+                self.assertEqual(page.inner_text("#kpiMonthly"), "$252")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                self.assertEqual(page.locator('a[href*="buy.stripe.com"]').get_attribute("href"),
+                                 "https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e")
+
     def test_brow_price_check_from_demo_hub(self):
         for width, height in [(320, 750), (1280, 800)]:
             with self.subTest(width=width):
