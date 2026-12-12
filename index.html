@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SimoLabs — Live Interactive Demos &amp; Instant Checkout Hub</title>
-  <meta name="description" content="Explore live interactive demos for SimoLabs commercial software, n8n agency automation packs, Stripe chargeback defense, and bilingual digital kits." />
+  <meta name="description" content="Explore live interactive demos for SimoLabs commercial software, pricing checks, Stripe chargeback defense, and bilingual digital kits." />
   <link rel="canonical" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/" />
   <style>
     :root {
@@ -82,30 +82,46 @@
       color: var(--muted);
       font-size: 13px;
     }
+  .card[hidden]{display:none}
+    button{cursor:pointer;font-family:inherit;background:transparent}
+    #topics{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+    #shown{order:1;margin-inline-start:auto;color:var(--muted)}
+    #topics [aria-pressed=true]{color:#04130e;background:#79dfbf}
+    :focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+    .hero{text-align:left;margin:0 0 28px;max-width:920px}
+    .grid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+    .card{border-radius:8px}
+    .card:focus-within,.card:hover{border-color:#79dfbf}
+    .btn-primary{background:#79dfbf}
+    @media(max-width:560px){.container{padding:26px 14px}.btn{padding:9px 10px}.card{padding:18px}header{padding:16px 14px}}
   </style>
+<link rel="stylesheet" href="studio-guide.css">
+  <script defer src="studio-guide.js"></script>
 </head>
 <body>
   <header>
     <div class="brand">Simo<span>Labs</span> Live Demos</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <a href="storefront/" class="btn btn-primary">Open Full Storefront</a>
-      <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" class="btn btn-outline">Gumroad Catalog</a>
+      <button class="btn btn-outline" id="locale">Español</button>
+      <a href="storefront/" class="btn btn-primary">Storefront</a>
+      <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" class="btn btn-outline">Gumroad</a>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>Try Every SimoLabs Product Live Before You Buy</h1>
-      <p>Try the browser demos and calculators, then find the product page for purchase or inquiries.</p>
-      <a href="storefront/" class="btn btn-emerald">Browse Complete Storefront &rarr;</a>
+      <h1>Try a tool with sample data</h1>
+      <p>Choose a question, test the numbers and decide whether you need the full tool.</p>
+
     </section>
 
+    <div id="topics"><span role="status" id="shown"></span></div>
     <section class="grid">
       <article class="card">
         <div>
           <div class="card-tag">Stripe &amp; Risk Ops &bull; $49 / $125 / $490</div>
           <h2>Chargeback Defense &amp; Visa VAMP Desk</h2>
-          <p>Interactive Stripe Dispute Win-Probability &amp; Visa VAMP 0.75% Calculator with live Stripe checkout for Desk, Webhook Sprint, and Pilot.</p>
+          <p>Compare sample scenarios and explore the desk, webhook sprint and review pilot.</p>
         </div>
         <div class="card-actions">
           <a href="chargeback/" class="btn btn-primary">Launch Calculator</a>
@@ -219,11 +235,48 @@
           <a href="designtoken/" class="btn btn-outline">DesignToken Demo</a>
         </div>
       </article>
+      <article class="card" data-es="Comprueba el margen antes de aplicar un descuento.">
+        <div><div class="card-tag">Free demo</div><h2>Price Change Preflight</h2><p>Check a proposed discount against your margin floor.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="discount-check/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Compara tiempo de captura y costos de errores.">
+        <div><div class="card-tag">Free demo</div><h2>Freight ROI</h2><p>Compare manual entry time and exception costs.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="freight-roi/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Identifica pruebas faltantes en una disputa ficticia.">
+        <div><div class="card-tag">Free demo</div><h2>Chargeback Evidence Builder</h2><p>Find missing evidence in a sample dispute.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="chargeback-proof/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Compara el gasto publicitario con tu margen.">
+        <div><div class="card-tag">Free demo</div><h2>Ad Spend Check</h2><p>Compare ad costs with your margin.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="ad-spend-check/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Revisa preguntas de privacidad con un ejemplo.">
+        <div><div class="card-tag">Free demo</div><h2>Privacy Checklist</h2><p>Review privacy questions with a sample scenario.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="compliance-audit/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Explora un acuerdo de ejemplo.">
+        <div><div class="card-tag">Free demo</div><h2>Contract Studio</h2><p>Explore a sample agreement.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="contract-studio/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Calcula cuánto durarán las existencias.">
+        <div><div class="card-tag">Free demo</div><h2>Stockout Check</h2><p>Estimate how long stock will last.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="stockout-check/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Explora un escenario de ahorro ficticio.">
+        <div><div class="card-tag">Free demo</div><h2>Wealth OS</h2><p>Explore a fictional savings scenario.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="wealth-os/">Try demo</a></div>
+      </article>
+      <article class="card" data-es="Explora un ejemplo de notificaciones.">
+        <div><div class="card-tag">Free demo</div><h2>WhatsApp Alerts</h2><p>Preview a sample notification workflow.</p></div>
+        <div class="card-actions"><a class="btn btn-primary" href="whatsapp-alerts/">Try demo</a></div>
+      </article>
     </section>
   </main>
 
   <footer>
     SimoLabs &mdash; Live Interactive Demos &amp; Commercial Software Hub.
   </footer>
+  <script src="hub-filters.js"></script>
 </body>
 </html>

@@ -174,10 +174,30 @@
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+  .starter { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; margin-bottom: 16px; }
+  .starter p { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+  #addStarterBtn { min-height: 44px; }
+  .starter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #starterStatus { margin: 0; }
+  #starterStatus:not(:empty) { margin-top: 8px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .card, .form-row > * { min-width: 0; }
+  .task-row > div { min-width: 0; overflow-wrap: anywhere; }
+  table { overflow-wrap: anywhere; }
+  .print-copy { display: none; }
   @media print {
-    header .toolbar, .no-print { display: none !important; }
+    @page { margin: 14mm; }
+    #simolabs-top-bar, header .toolbar, .no-print, button, textarea { display: none !important; }
+    header { position: static; padding: 0 0 10px; }
     body { background: #fff; }
-    .card { box-shadow: none; break-inside: avoid; }
+    main { display: block; margin: 12px 0 0; padding: 0; }
+    .grid-2, .grid-4 { display: block; }
+    .card, .cal-cell.selected { box-shadow: none; }
+    .card { padding: 10px; margin-bottom: 12px; }
+    .task-row, tr { break-inside: avoid; }
+    .cal-cell { min-height: 40px; }
+    .print-copy { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 </style>
 </head>
@@ -191,7 +211,7 @@
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
     <a href="celebration.html" style="color:#fde047;text-decoration:none;padding:6px 12px;border:1px solid #ca8a04;border-radius:6px;font-weight:600;font-size:13px;">Open Celebration Invite Demo &rarr;</a>
     <a href="../storefront/" style="color:#cbd5e1;text-decoration:none;padding:6px 12px;border:1px solid #475569;border-radius:6px;font-size:13px;">Storefront</a>
-    <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" style="background:#6366f1;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;">Buy Bundle &mdash; $19</a>
+    <a href="https://aitoolsos.gumroad.com" target="_blank" rel="noopener" style="background:#6366f1;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px;" id="gumroadCatalog">Gumroad catalog</a>
   </div>
 </div>
 <header>
@@ -200,7 +220,7 @@
     <p id="appSub">Energy-based planning, dopamine wins &amp; cashflow tracker (2027)</p>
   </div>
   <div class="toolbar">
-    <button id="langBtn" type="button">ES / EN</button>
+    <button id="langBtn" type="button" lang="es">Español</button>
     <button id="exportJsonBtn" type="button">Export JSON</button>
     <button id="exportCsvBtn" type="button">Export CSV</button>
     <button id="printBtn" class="primary" type="button">Print / PDF</button>
@@ -220,6 +240,11 @@
     <div class="grid-2">
       <div class="card">
         <h2 id="energyCheckTitle">Today's Energy &amp; Focus</h2>
+        <div class="starter no-print">
+          <p id="starterHint">Choose a date and your energy level. Add three sample tasks to try the planner.</p>
+          <button id="addStarterBtn" type="button">Add sample tasks</button>
+          <p id="starterStatus" role="status"></p>
+        </div>
         <div class="form-row">
           <label for="activeDateInput" id="dateLbl">Date (2027):</label>
           <input type="date" id="activeDateInput" min="2027-01-01" max="2027-12-31" value="2027-01-04">
@@ -250,7 +275,8 @@
       <div class="card">
         <h2 id="brainDumpTitle">ADHD Brain Dump &amp; Dopamine Wins</h2>
         <p id="brainDumpHint" style="font-size:0.85rem;color:var(--muted);margin-top:0;">Capture racing thoughts without losing focus. Auto-saved locally.</p>
-        <textarea id="brainDump" rows="6" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font:inherit;"></textarea>
+        <textarea id="brainDump" rows="6" aria-labelledby="brainDumpTitle" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font:inherit;"></textarea>
+        <p id="brainDumpPrint" class="print-copy"></p>
         <div style="margin-top:14px;">
           <strong id="winsTitle">Dopamine Wins</strong>
           <div class="form-row" style="margin-top:8px;">
@@ -329,6 +355,14 @@
       tabCashflow: "Cashflow Tracker",
       energyCheckTitle: "Today's Energy & Focus",
       dateLbl: "Date (2027):",
+      gumroadCatalog: "Gumroad catalog",
+      printBtn: "Print / PDF",
+      starterHint: "Choose a date and your energy level. Add three sample tasks to try the planner.",
+      addStarterBtn: "Add sample tasks",
+      starterAdded: "Three sample tasks added to the selected day.",
+      starterExists: "This day already has sample tasks.",
+      starterDate: "Choose a valid date in 2027 first.",
+      starterTasks: ["Outline one priority", "Reply to one message", "Take a short break"],
       brainDumpTitle: "ADHD Brain Dump & Dopamine Wins",
       brainDumpHint: "Capture racing thoughts without losing focus. Auto-saved locally.",
       winsTitle: "Dopamine Wins",
@@ -351,6 +385,14 @@
       tabCashflow: "Flujo de Caja",
       energyCheckTitle: "Energia y Enfoque de Hoy",
       dateLbl: "Fecha (2027):",
+      gumroadCatalog: "Catálogo de Gumroad",
+      printBtn: "Imprimir / PDF",
+      starterHint: "Elige una fecha y tu nivel de energía. Agrega tres tareas de ejemplo para probar la agenda.",
+      addStarterBtn: "Agregar tareas de ejemplo",
+      starterAdded: "Se agregaron tres tareas de ejemplo al día elegido.",
+      starterExists: "Este día ya tiene tareas de ejemplo.",
+      starterDate: "Primero elige una fecha válida de 2027.",
+      starterTasks: ["Define una prioridad", "Responde un mensaje", "Toma un descanso breve"],
       brainDumpTitle: "Vaciado Mental TDAH y Logros",
       brainDumpHint: "Captura ideas rapidas sin perder el enfoque. Guardado local automatico.",
       winsTitle: "Logros de Dopamina",
@@ -394,7 +436,12 @@
 
   function applyLang() {
     const t = I18N[state.lang];
-    ["appTitle","appSub","tabWeekly","tabMonthly","tabQuarterly","tabCashflow",
+    document.documentElement.lang = state.lang;
+    const langButton = document.getElementById("langBtn");
+    langButton.lang = state.lang === "en" ? "es" : "en";
+    langButton.textContent = state.lang === "en" ? "Español" : "English";
+    document.getElementById("starterStatus").textContent = "";
+    ["gumroadCatalog","printBtn","starterHint","addStarterBtn","appTitle","appSub","tabWeekly","tabMonthly","tabQuarterly","tabCashflow",
      "energyCheckTitle","dateLbl","brainDumpTitle","brainDumpHint","winsTitle",
      "monthlyTitle","cashflowTitle","lblIncome","lblExpense","lblNet","lblCount"
     ].forEach(id => {
@@ -527,7 +574,10 @@
         state.quarters[q] = ta.value;
         saveState();
       });
-      card.append(h, ta);
+      const printCopy = document.createElement("p");
+      printCopy.className = "print-copy";
+      printCopy.dataset.quarter = q;
+      card.append(h, ta, printCopy);
       grid.appendChild(card);
     });
   }
@@ -593,7 +643,33 @@
 
   document.getElementById("activeDateInput").addEventListener("change", e => {
     state.activeDate = e.target.value;
+    document.getElementById("starterStatus").textContent = "";
     saveState();
+    renderTasks();
+    renderCalendar();
+  });
+
+  document.getElementById("addStarterBtn").addEventListener("click", () => {
+    const date = document.getElementById("activeDateInput");
+    const status = document.getElementById("starterStatus");
+    const t = I18N[state.lang];
+    if (!date.value || !date.checkValidity()) {
+      status.textContent = t.starterDate;
+      date.focus();
+      return;
+    }
+    if (state.tasks.some(task => task.date === date.value && task.starter)) {
+      status.textContent = t.starterExists;
+      return;
+    }
+    ["high", "med", "low"].forEach((energy, i) => {
+      state.tasks.push({
+        id: Date.now() + Math.random(), date: date.value,
+        text: t.starterTasks[i], energy, done: false, starter: true
+      });
+    });
+    saveState();
+    status.textContent = t.starterAdded;
     renderTasks();
     renderCalendar();
   });
@@ -680,11 +756,23 @@
 
   document.getElementById("exportCsvBtn").addEventListener("click", () => {
     const rows = ["Kind,Date,CategoryOrType,Description,DoneOrAmount"];
-    state.tasks.forEach(t => rows.push(`Task,${t.date},${t.energy},"${t.text.replace(/"/g,'""')}",${t.done}`));
-    state.cashflow.forEach(c => rows.push(`Cashflow,${c.date},${c.type},"${c.desc.replace(/"/g,'""')}",${c.amount}`));
+    function csvField(value) {
+    let text = String(value ?? '');
+    if (typeof value === 'string' && /^[\s\u0000-\u001f\u200b-\u200f\u2060\ufeff]*[=+\-@＝＋－＠]/u.test(text)) text = "'" + text;
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+    const add = values => rows.push(values.map(csvField).join(","));
+    state.tasks.forEach(t => add(["Task", t.date, t.energy, t.text, t.done]));
+    state.cashflow.forEach(c => add(["Cashflow", c.date, c.type, c.desc, c.amount]));
     downloadFile("2027-planner-export.csv", rows.join("\n"), "text/csv");
   });
 
+  window.addEventListener("beforeprint", () => {
+    document.getElementById("brainDumpPrint").textContent = state.brainDump || "";
+    document.querySelectorAll("#quarterGrid .print-copy").forEach(el => {
+      el.textContent = state.quarters[el.dataset.quarter] || "";
+    });
+  });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
 
   // Init

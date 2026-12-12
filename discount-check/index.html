@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mzr8r1CN/yBRCU6epwOU+6iFOqfFBrc52o49TDF6+T0='; style-src 'sha256-WvLw5b+s+P8Z2Ht7N9Lp9zGCa1wQEOeg101y649GS4Y='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qXV35wIY3IUQ+UvZi1vn9VR050C1BXUBpZrZ2YmKg8s='; style-src 'sha256-So75AqMgKqwJZoNT35OogSP/XvqoKO5GQyQSvn8GlaQ='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <title>Discount Calculator · Calculadora de descuentos y margen</title>
   <meta name="description" content="Compare profit per unit before and after a price cut. Compara la ganancia por unidad antes y después de una rebaja.">
   <link rel="canonical" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/discount-check/">
@@ -44,11 +44,34 @@ footer{font-size:.87rem;margin-top:1rem} [hidden]{display:none!important}
  td{padding:.22rem .4rem;display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,1fr);gap:.5rem;border:0;max-width:none}
  td::before{content:attr(data-label);font-size:.79rem;font-weight:760;color:#733052}
 }
+@media screen {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0672c9;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+}
+@media print {
+  @page { margin: 14mm; }
+  html, body, main { height: auto !important; max-height: none !important; overflow: visible !important; }
+  body, body * { color: #111 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  body { background: white !important; }
+  button, nav, a[href*="buy.stripe.com"], a[href*="payhip.com/buy"] { display: none !important; }
+  h1, h2, h3, caption { break-after: avoid; }
+  tr, figure, blockquote, output { break-inside: avoid; }
+  table, img, canvas, svg { max-width: 100% !important; }
+  th, td, pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  thead { display: table-header-group; }
+}
+#single-example {min-height:44px; padding:.65rem 1rem; margin:0 0 1rem; border:1px solid currentColor; border-radius:8px; cursor:pointer}
+@media(max-width:550px){#single-example{width:100%}.actions button{min-height:44px}input,select{font-size:16px}}
+@media print {#single-example{display:none}}
 </style></head>
 <body><main><header><span class="kicker">SIMOLABS / MERCHANT OPERATIONS</span><button id="language" type="button" lang="es">Español</button></header>
 <h1 data-t="title">Check the price change before it goes live.</h1>
 <p class="lede" data-t="lede"></p>
-<div class="grid"><form id="form" novalidate><h2 data-t="setup"></h2><div class="fields">
+<div class="grid"><button type="button" id="single-example" data-mode="single">Try a $39 → $22 sale</button>
+<form id="form" novalidate><h2 data-t="setup"></h2><div class="fields">
 <label class="span" data-mode="batch"><span data-t="catalog"></span><input id="catalogFile" type="file" accept=".csv,text/csv"><textarea id="catalog" spellcheck="false" autocapitalize="off" aria-label="Catalog CSV text"></textarea></label>
 <label class="span" data-mode="batch"><span data-t="proposal"></span><input id="proposalFile" type="file" accept=".csv,text/csv"><textarea id="proposal" spellcheck="false" autocapitalize="off" aria-label="Proposed price CSV text"></textarea></label>
 <label data-mode="single"><span data-t="current"></span><input id="current" inputmode="decimal" type="text" value="39"></label>
@@ -59,6 +82,7 @@ footer{font-size:.87rem;margin-top:1rem} [hidden]{display:none!important}
 <label><span data-t="drop"></span><input id="drop" type="number" inputmode="decimal" value="30" min="0" max="100" step=".01"></label>
 </div><p class="hint" data-t="hint"></p><div class="actions">
 <button class="primary" type="submit" data-t="run"></button>
+
 <button id="sample" type="button" data-t="sample" data-mode="batch"></button>
 <button id="reset" type="button" data-t="clear" data-mode="batch"></button>
 </div></form>
@@ -216,5 +240,17 @@ for(const kind of ["csv","json"])get(kind).addEventListener("click",()=>{
  const blob=new Blob([kind==="csv"?csvReport(result.rows,result.settings.currency):jsonReport(result.rows,result.settings)],{type:kind==="csv"?"text/csv;charset=utf-8":"application/json"});
  const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="price-preflight-review."+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-if(FULL)display();else run();
+if(FULL)display();else {
+  const example=get("single-example");
+  const label=()=>example.textContent=lang==="es"?"Probar una rebaja de $39 a $22":"Try a $39 → $22 sale";
+  if(new URLSearchParams(location.search).get("lang")==="es")lang="es";
+  get("language").addEventListener("click",label);
+  example.onclick=()=>{
+    for(const id of ["current","cost","newPrice","target","drop"])get(id).value=get(id).defaultValue;
+    get("currency").value="USD";
+    run();
+    get("count").scrollIntoView({block:"center"});
+  };
+  label();run();
+}
 </script></body></html>

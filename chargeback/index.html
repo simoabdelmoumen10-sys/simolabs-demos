@@ -143,7 +143,45 @@
     .price-num { font-size: 2rem; font-weight: 800; margin: 8px 0; }
     .price-card ul { list-style: none; display: grid; gap: 8px; color: var(--muted); font-size: 14px; }
     .price-card li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
+
+    #executive-summary { display: none; }
+    .print-controls { margin-top: 16px; }
+    .print-controls button {
+      min-height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media print {
+      @page { size: A4 portrait; }
+      body.print-ready > :not(#executive-summary) { display: none !important; }
+      body.print-ready { margin: 0 !important; padding: 0 !important; }
+      #executive-summary {
+        display: block;
+        font: 10.5pt/1.45 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+      }
+      #executive-summary h1 { margin: 4pt 0 10pt; font-size: 24pt; line-height: 1.15; }
+      #executive-summary h2 { margin: 14pt 0 4pt; font-size: 12pt; }
+      #executive-summary p { margin: 0 0 6pt; }
+      #executive-summary dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6pt 14pt;
+        margin: 0;
+      }
+      #executive-summary dl > div { padding: 4pt 0; border-bottom: .5pt solid #999; }
+      #executive-summary dd { margin: 0; font-weight: 700; }
+      #executive-summary ul { padding-left: 14pt; margin: 0 0 6pt; }
+      #executive-summary a { display: inline !important; text-decoration: underline; }
+    }
   </style>
+<link rel="stylesheet" href="../demo-output.css">
 </head>
 <body>
   <div class="topbar">
@@ -162,18 +200,19 @@
 
   <main class="container">
     <section class="hero">
-      <span class="badge">Visa VAMP 0.75% Threshold &amp; Stripe Dispute Simulator</span>
-      <h1>Know Your Dispute Win Probability Before You Submit Evidence</h1>
-      <p>Run client-side Stripe dispute scoring and Visa Acquirer Monitoring Program (VAMP) 0.75% ratio checks, then deploy our live recovery desk.</p>
+      <span class="badge">Example benchmark · 0.75%</span>
+      <h1>Check the evidence behind a dispute</h1>
+      <p>Use sample counts to explore a dispute ratio. The evidence score uses illustrative weights. It cannot predict a decision or establish compliance.</p>
     </section>
 
     <section class="grid-2">
       <div class="card">
-        <h2>Dispute &amp; VAMP Inputs</h2>
+        <h2>Dispute inputs</h2>
+        <button type="button" class="btn btn-primary" style="margin-bottom:16px;min-height:44px" id="example-dispute">Try 6 alerts in 1,000 transactions</button>
         <div class="field">
           <label for="reason">Stripe Dispute Reason Code</label>
           <select id="reason">
-            <option value="fraudulent">fraudulent (Unrecognized / Card-not-present)</option>
+            <option value="fraudulent">Fraudulent payment</option>
             <option value="subscription_canceled">subscription_canceled</option>
             <option value="product_not_received">product_not_received</option>
             <option value="general">general / other</option>
@@ -181,7 +220,7 @@
         </div>
         <div class="field">
           <label for="monthlyTx">Monthly Card Transactions (Count)</label>
-          <input type="number" id="monthlyTx" value="1200" min="10" />
+          <input type="number" id="monthlyTx" value="1200" min="1" />
         </div>
         <div class="field">
           <label for="monthlyDisputes">Monthly Disputes + TC40 Fraud Alerts (Count)</label>
@@ -202,18 +241,19 @@
         <h2>Live Assessment</h2>
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-label">Win Probability</div>
+            <div class="kpi-label">Illustrative evidence score</div>
             <div class="kpi-val" id="winProb" style="color:var(--emerald);">74%</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Visa VAMP Ratio</div>
+            <div class="kpi-label">Sample ratio</div>
             <div class="kpi-val" id="vampRatio" style="color:var(--accent);">0.50%</div>
           </div>
         </div>
         <div id="vampStatus" role="status" class="status-pill" style="background:rgba(16,185,129,0.15);color:#34d399;">
-          COMPLIANT: Below Visa VAMP 0.75% threshold
+          Sample ratio
         </div>
         <p id="recommendation" style="color:var(--muted);font-size:14px;margin-top:16px;"></p>
+        <div class="print-controls"><button id="print-summary" type="button">Print or save PDF</button></div>
       </div>
     </section>
 
@@ -259,6 +299,33 @@
     </section>
   </main>
 
+
+  <section id="executive-summary" aria-labelledby="summary-title">
+    <p>SimoLabs · Executive summary</p>
+    <h1 id="summary-title">Dispute evidence review</h1>
+    <p>This scenario uses an illustrative 0.75% reference point and a weighted evidence score. The score cannot predict an issuer decision. Confirm the applicable program rules and counting method with your processor.</p>
+    <h2>Scenario inputs</h2>
+    <dl>
+      <div><dt>Dispute reason</dt><dd id="print-reason"></dd></div>
+      <div><dt>Monthly card transactions</dt><dd id="print-transactions"></dd></div>
+      <div><dt>Monthly disputes + TC40 alerts</dt><dd id="print-alerts"></dd></div>
+      <div><dt>Evidence signals selected</dt><dd id="print-count"></dd></div>
+    </dl>
+    <h2>Evidence signals</h2>
+    <ul id="print-signals"></ul>
+    <h2>Scenario results</h2>
+    <dl>
+      <div><dt>Illustrative evidence score</dt><dd id="print-score"></dd></div>
+      <div><dt>Example dispute ratio</dt><dd id="print-ratio"></dd></div>
+    </dl>
+    <p id="print-status"></p>
+    <h2>Optional support</h2>
+    <ul>
+      <li><a href="https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a">Defense Desk · US$49</a></li>
+      <li><a href="https://buy.stripe.com/3cIcN71xg91N3TIepr9bO0b">Failed-Payment Webhook Sprint · US$125</a></li>
+      <li><a href="https://buy.stripe.com/14AaEZdfY3Ht61Q9579bO0c">Done-With-You Pilot · US$490</a></li>
+    </ul>
+  </section>
   <script>
     const baseWin = {
       fraudulent: 22,
@@ -271,7 +338,8 @@
       const reason = document.getElementById("reason").value;
       const transactions = document.getElementById("monthlyTx");
       const tx = transactions.valueAsNumber;
-      const disp = Math.max(0, Number(document.getElementById("monthlyDisputes").value) || 0);
+      const alerts = document.getElementById("monthlyDisputes");
+      const disp = alerts.valueAsNumber;
 
       let score = baseWin[reason] || 20;
       document.querySelectorAll(".sig:checked").forEach(cb => {
@@ -286,14 +354,18 @@
 
       winEl.textContent = score + "%";
       winEl.style.color = score >= 65 ? "var(--emerald)" : score >= 45 ? "var(--amber)" : "var(--danger)";
-      const validTransactions = Number.isFinite(tx) && tx > 0;
+      const validTransactions = Number.isSafeInteger(tx) && tx > 0;
+      const validAlerts = Number.isSafeInteger(disp) && disp >= 0;
       transactions.setAttribute("aria-invalid", String(!validTransactions));
-      if (!validTransactions) {
+      alerts.setAttribute("aria-invalid", String(!validAlerts));
+      if (!validTransactions || !validAlerts) {
         vampEl.textContent = "Unavailable";
-        statusEl.textContent = "Enter a positive monthly transaction count.";
+        statusEl.textContent = validTransactions
+          ? "Enter a nonnegative whole number of disputes and alerts."
+          : "Enter a positive whole number of monthly transactions.";
         statusEl.style.background = "";
         statusEl.style.color = "";
-        recEl.textContent = "The dispute ratio requires a transaction count greater than zero.";
+        recEl.textContent = "";
         return;
       }
 
@@ -301,20 +373,20 @@
       vampEl.textContent = ratio.toFixed(2) + "%";
 
       if (ratio >= 0.75) {
-        statusEl.textContent = "AT RISK: Above Visa VAMP 0.75% threshold (" + ratio.toFixed(2) + "%)";
+        statusEl.textContent = "At or above the example benchmark (" + ratio.toFixed(2) + "%)";
         statusEl.style.background = "rgba(239, 68, 68, 0.16)";
         statusEl.style.color = "#fca5a5";
-        recEl.textContent = "Immediate action recommended: enable pre-dispute alerts, tighten Stripe Radar rules, and deploy automated evidence packets.";
+        recEl.textContent = "Check the reporting period and ask your processor which events count. This example alone cannot determine your account status.";
       } else if (ratio >= 0.5) {
-        statusEl.textContent = "WATCHLIST: Approaching Visa VAMP 0.75% (" + ratio.toFixed(2) + "%)";
+        statusEl.textContent = "Example WATCHLIST: Near the sample benchmark (" + ratio.toFixed(2) + "%)";
         statusEl.style.background = "rgba(245, 158, 11, 0.16)";
         statusEl.style.color = "#fcd34d";
-        recEl.textContent = "You are currently compliant, but within 0.25% of the VAMP threshold. Add usage logs and Radar rules to lock in margin.";
+        recEl.textContent = "Check how your processor counts alerts and disputes before drawing conclusions.";
       } else {
-        statusEl.textContent = "COMPLIANT: Safely below Visa VAMP 0.75% (" + ratio.toFixed(2) + "%)";
+        statusEl.textContent = "Below the example benchmark (" + ratio.toFixed(2) + "%)";
         statusEl.style.background = "rgba(16, 185, 129, 0.15)";
         statusEl.style.color = "#34d399";
-        recEl.textContent = "Healthy dispute ratio. Focus on maximizing evidence win-rate on incoming chargebacks.";
+        recEl.textContent = "Review the order timeline and keep a dated record of available evidence.";
       }
     }
 
@@ -322,7 +394,40 @@
     document.getElementById("monthlyTx").addEventListener("input", recalc);
     document.getElementById("monthlyDisputes").addEventListener("input", recalc);
     document.querySelectorAll(".sig").forEach(cb => cb.addEventListener("change", recalc));
+    document.getElementById('example-dispute').onclick = () => {
+      document.getElementById('monthlyTx').value = '1000';
+      document.getElementById('monthlyDisputes').value = '6';
+      recalc();
+    };
     recalc();
+
+    function buildPrintSummary() {
+      recalc();
+      const byId = id => document.getElementById(id);
+      const write = (field, value) => { byId('print-' + field).textContent = value; };
+      const reason = byId('reason');
+      const selectedSignals = [...document.querySelectorAll('.sig:checked')];
+      write('reason', reason.selectedOptions[0].textContent);
+      write('transactions', byId('monthlyTx').value || '—');
+      write('alerts', byId('monthlyDisputes').value || '—');
+      write('count', selectedSignals.length);
+      write('score', byId('winProb').textContent);
+      write('ratio', byId('vampRatio').textContent);
+      write('status', byId('vampStatus').textContent);
+      const signals = selectedSignals.map(box => box.closest('label').textContent.trim());
+      byId('print-signals').replaceChildren(...(signals.length ? signals : ['None selected']).map(signal => {
+        const item = document.createElement('li');
+        item.textContent = signal;
+        return item;
+      }));
+    }
+
+    document.body.classList.add('print-ready');
+    window.addEventListener('beforeprint', buildPrintSummary);
+    document.getElementById('print-summary').addEventListener('click', () => {
+      buildPrintSummary();
+      window.print();
+    });
   </script>
 </body>
 </html>

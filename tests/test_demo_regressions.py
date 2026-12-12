@@ -37,6 +37,66 @@ class DemoRegressions(unittest.TestCase):
                    if route.request.url.startswith(self.base + "/") else route.abort())
         return page
 
+    def test_bilingual_guide(self):
+        for width in (390, 1280):
+            page = self.page(width, 844)
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            for route in ("/", "/storefront/"):
+                page.goto(self.base + route)
+                guide = page.locator(".sl-guide")
+                expect(guide).to_be_visible()
+                if route == "/":
+                    page.locator("#locale").press("Enter")
+                    expect(page.locator('header a[href="storefront/"]')).to_have_text("Ver tienda")
+                    expect(page.locator("header a").last).to_have_text("Catálogo Gumroad")
+                    page.get_by_role("button", name="Operaciones", exact=True).click()
+                    self.assertEqual(page.locator("article:visible").count(), 7)
+                    page.get_by_role("button", name="Todo", exact=True).click()
+                    self.assertEqual(page.locator("article:visible").count(), 19)
+                else:
+                    page.locator("header").get_by_role("button", name="ES", exact=True).click()
+                expect(guide).to_have_attribute("lang", "es")
+                guide.get_by_text("Disputas", exact=True).click()
+                expect(guide.locator(".sl-links a").last).to_have_attribute(
+                    "href", "https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a")
+                guide.get_by_text("Carga", exact=True).click()
+                self.assertTrue(guide.locator(".sl-links a").last.get_attribute("href").endswith("freight-roi/#pilot"))
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                guide.get_by_text("Precios", exact=True).click()
+                guide.locator(".sl-links a").first.click()
+                expect(page.locator("html")).to_have_attribute("lang", "es")
+                page.fill("#newPrice", "1")
+                page.click("#single-example")
+                expect(page.locator("#newPrice")).to_have_value("22")
+                expect(page.locator("#count")).to_have_text("18.2%")
+                expect(page.locator("#detail")).to_contain_text("4.00")
+                expect(page.locator("#single-example")).to_contain_text("Probar")
+            page.goto(self.base + "/chargeback/")
+            page.click("#example-dispute")
+            expect(page.locator("#vampRatio")).to_have_text("0.60%")
+            self.assertFalse(errors)
+
+    def test_csv_user_fields(self):
+        import csv
+        page = self.page(390, 844)
+        for route in ("2027-planner", "beauty-pro"):
+            page.goto(self.base + "/" + route + "/")
+            if route == "2027-planner":
+                page.fill("#taskInput", "=2+3")
+                page.click("#addTaskBtn")
+                with page.expect_download() as event:
+                    page.click("#exportCsvBtn")
+            else:
+                page.evaluate("""localStorage.setItem("bp_loyalty", JSON.stringify([
+                    {name: "=2+3", service: "Example, one", visits: 1, ltv: 1}]))""")
+                with page.expect_download() as event:
+                    page.evaluate("exportLoyaltyCSV()")
+            with event.value.path().open(encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.reader(f))
+            self.assertIn("'=2+3", rows[-1])
+            self.assertEqual(len(rows[-1]), len(rows[0]))
+
     def test_freight_pilot_estimates(self):
         for width in (320, 1280):
             with self.subTest(width=width):
@@ -64,8 +124,12 @@ class DemoRegressions(unittest.TestCase):
                 page.fill("#autoPct", "5")
                 self.assertEqual(page.inner_text("#kpiMonthly"), "$252")
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-                self.assertEqual(page.locator('a[href*="buy.stripe.com"]').get_attribute("href"),
-                                 "https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e")
+                stripe = "https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e"
+                links = page.locator('a[href*="buy.stripe.com"]')
+                self.assertEqual(links.count(), 2)
+                self.assertEqual([a.get_attribute("href") for a in links.all()], [stripe, stripe])
+                expect(page.locator('#pilot a')).to_be_visible()
+                expect(page.locator('#executive-summary a')).to_be_hidden()
 
     def test_brow_price_check_from_demo_hub(self):
         for width, height in [(320, 750), (1280, 800)]:
@@ -267,6 +331,12 @@ class DemoRegressions(unittest.TestCase):
             "mailto:support@simolabs.studio?subject=SimoLabs%20purchase%20inquiry%20%E2%80%94%20DP-001%20%E2%80%94%20Lash%20Extension%20Time%20%26%20Fill%20Profit%20Calculator",
         )
         self.assertEqual(errors, [])
+
+    def test_old_craft_fair_address(self):
+        page = self.page(390, 844)
+        page.goto(self.base + "/craft-fair-profit/")
+        page.wait_for_url(self.base + "/market-rebook/", timeout=4000)
+        expect(page.locator("h1").first).to_be_visible()
 
     def test_missing_route_remains_missing(self):
         page = self.page(390, 844)
