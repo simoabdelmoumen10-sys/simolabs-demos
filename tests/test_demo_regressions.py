@@ -1,5 +1,6 @@
 import functools
 import http.server
+import os
 import threading
 import unittest
 from pathlib import Path
@@ -24,7 +25,8 @@ class DemoRegressions(unittest.TestCase):
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.base = f"http://127.0.0.1:{cls.server.server_port}/simolabs-demos"
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="msedge")
+        channel = os.environ.get("SIMOLABS_BROWSER_CHANNEL")
+        cls.browser = cls.playwright.chromium.launch(**({"channel": channel} if channel else {}))
         cls.addClassCleanup(cls.playwright.stop)
         cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(cls.server.server_close)
@@ -94,18 +96,34 @@ class DemoRegressions(unittest.TestCase):
                 page.locator("#monthlyDisputes").fill("6")
                 transactions = page.locator("#monthlyTx")
                 transactions.fill("1000")
-                expect(page.locator("#winProb")).to_have_text("22%")
+                expect(page.locator("#winProb")).to_have_text("22")
                 expect(page.locator("#vampRatio")).to_have_text("0.60%")
-                expect(page.locator("#vampStatus")).to_contain_text("WATCHLIST")
+                expect(page.locator("#vampStatus")).to_contain_text("not a Visa compliance determination")
+                expect(page.locator("#vampRatio")).to_have_css("color", "rgb(56, 189, 248)")
                 transactions.fill("0")
                 expect(page.locator("#vampRatio")).to_have_text("Unavailable", timeout=800)
                 expect(page.locator("#vampStatus")).to_contain_text("positive")
+                expect(page.locator("#vampRatio")).to_have_css("color", "rgb(148, 163, 184)")
                 transactions.fill("")
                 expect(page.locator("#vampRatio")).to_have_text("Unavailable")
                 transactions.fill("1000")
                 expect(page.locator("#vampRatio")).to_have_text("0.60%")
-                expect(page.locator("#vampStatus")).to_contain_text("WATCHLIST")
-                print(f"{width}x{height}: 0.60% / WATCHLIST, zero and blank unavailable")
+                expect(page.locator("#vampStatus")).to_contain_text("not a Visa compliance determination")
+                expect(page.locator("#vampRatio")).to_have_css("color", "rgb(56, 189, 248)")
+                events = page.locator("#monthlyDisputes")
+                for invalid in ["", "-1", "1.5"]:
+                    events.fill(invalid)
+                    expect(page.locator("#vampRatio")).to_have_text("Unavailable")
+                    expect(events).to_have_attribute("aria-invalid", "true")
+                events.fill("0")
+                expect(page.locator("#vampRatio")).to_have_text("0.00%")
+                expect(events).to_have_attribute("aria-invalid", "false")
+                events.fill("15")
+                expect(page.locator("#vampRatio")).to_have_text("1.50%")
+                expect(page.locator("#vampStatus")).to_contain_text("not a Visa compliance determination")
+                expect(page.get_by_role("link", name="Visa VAMP reference")).to_have_count(1)
+                self.assertNotIn("0.75%", page.locator("body").inner_text())
+                self.assertNotIn("Win Probability", page.locator("body").inner_text())
 
     def test_invoice_dialog_focus_and_validation(self):
         for width, height in [(390, 844), (1440, 900)]:
@@ -125,7 +143,7 @@ class DemoRegressions(unittest.TestCase):
                 first_input = dialog.locator("input").first
                 expect(first_input).to_be_focused()
                 close = dialog.locator("h2 + button")
-                expect(close).to_have_accessible_name("Cancel")
+                expect(close).to_have_accessible_name("Close")
                 save = dialog.get_by_role("button", name="Save")
                 page.keyboard.press("Shift+Tab")
                 expect(close).to_be_focused()
@@ -150,7 +168,30 @@ class DemoRegressions(unittest.TestCase):
                 page.keyboard.press("Enter")
                 expect(dialog).to_have_count(0)
                 expect(trigger).to_be_focused()
-                print(f"{width}x{height}: field entry, header Cancel/Save wrap, Escape/Cancel return, validation preserved")
+                print(f"{width}x{height}: field entry, header Close/Save wrap, Escape/Cancel return, validation preserved")
+
+    def test_invoice_enhancer_handles_absent_and_partial_markup(self):
+        url = self.base + "/freelancer/invoice-dialog.js"
+        for width, height in [(390, 844), (1440, 900)]:
+            with self.subTest(width=width):
+                page = self.page(width, height)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(self.base + "/")
+                page.set_content("<html lang='es'><body></body></html>")
+                page.evaluate("(url) => import(url + '?no-root')", url)
+                page.set_content("<html lang='es'><body><main id='root'></main></body></html>")
+                page.evaluate("(url) => import(url + '?partial')", url)
+                page.locator("#root").evaluate("""root => {
+                  root.innerHTML = '<div class="fixed inset-0 z-50"><div><form>'
+                    + '<input type="number" min="1"><input type="email"></form></div></div>';
+                }""")
+                expect(page.get_by_role("dialog")).to_have_count(0)
+                page.locator("form").evaluate("""form => {
+                  form.insertAdjacentHTML('beforebegin', '<h2>Factura</h2><button type="button">×</button>');
+                }""")
+                expect(page.get_by_role("button", name="Cerrar")).to_be_visible()
+                self.assertEqual(errors, [])
 
     def test_storefront_live_demos_uses_documented_coachos_target(self):
         for width, height in [(390, 844), (1440, 900)]:
