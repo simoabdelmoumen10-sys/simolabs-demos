@@ -49,6 +49,7 @@
     .hmac { margin-top:12px; font-size:12px; color:var(--cyan); word-break:break-all; background:#090f1d; padding:10px; border-radius:10px; border:1px solid #1e293b; font-family:monospace; }
   </style>
 <link rel="stylesheet" href="../demo-output.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%2312554e'/></svg>">
 </head>
 <body>
   <div class="wrap">
@@ -124,11 +125,11 @@
     }
 
     function formatPreview(ev, repo, branch) {
-      if (ev === 'push') return `🔔 *${repo}*\n📤 *Push to ${branch}* by @simo\n  • feat: Harden HMAC webhook & dedupe (a81f3c2)\n  • test: Add 27 node --test specs (9b4e10d)\n\nhttps://github.com/${repo}`;
-      if (ev === 'pull_request') return `🔔 *${repo}*\n🔀 *PR #48 opened* by @alex\n  Add Stripe webhook retry guard\n  https://github.com/${repo}/pull/48\n\nhttps://github.com/${repo}`;
-      if (ev === 'workflow_run') return `🔔 *${repo}*\n❌ *Workflow: CI Gate* failure\n  Branch: ${branch}\n  https://github.com/${repo}/actions/runs/9102\n\nhttps://github.com/${repo}`;
-      if (ev === 'release') return `🔔 *${repo}*\n🚀 *Release published*: v2.0.0\n  Production Release\n  https://github.com/${repo}/releases/tag/v2.0.0\n\nhttps://github.com/${repo}`;
-      return `🔔 *${repo}*\n🟢 *Deploy (production)*: success\n  Edge build live on Vercel\n\nhttps://github.com/${repo}`;
+      if (ev === 'push') return `[ALERT] *${repo}*\n[PUSH] *Push to ${branch}* by @simo\n  • feat: Harden HMAC webhook & dedupe (a81f3c2)\n  • test: Add 27 node --test specs (9b4e10d)\n\nhttps://github.com/${repo}`;
+      if (ev === 'pull_request') return `[ALERT] *${repo}*\n[PR] *PR #48 opened* by @alex\n  Add Stripe webhook retry guard\n  https://github.com/${repo}/pull/48\n\nhttps://github.com/${repo}`;
+      if (ev === 'workflow_run') return `[ALERT] *${repo}*\n[FAIL] *Workflow: CI Gate* failure\n  Branch: ${branch}\n  https://github.com/${repo}/actions/runs/9102\n\nhttps://github.com/${repo}`;
+      if (ev === 'release') return `[ALERT] *${repo}*\n[RELEASE] *Release published*: v2.0.0\n  Production Release\n  https://github.com/${repo}/releases/tag/v2.0.0\n\nhttps://github.com/${repo}`;
+      return `[ALERT] *${repo}*\n[OK] *Deploy (production)*: success\n  Edge build live on Vercel\n\nhttps://github.com/${repo}`;
     }
 
     async function runSim(tamper) {
@@ -146,13 +147,13 @@
       if (tamper) {
         statusBox.className = 'status err';
         statusBox.textContent = 'HTTP 401 Unauthorized — Invalid HMAC signature blocked before parsing.';
-        document.getElementById('bubble').textContent = '⛔ Alert blocked (invalid signature). No WhatsApp message dispatched.';
+        document.getElementById('bubble').textContent = 'Blocked: Alert blocked (invalid signature). No WhatsApp message dispatched.';
         return;
       }
       if (filter && branch.toLowerCase() !== filter) {
         statusBox.className = 'status ok';
         statusBox.textContent = `HTTP 200 Filtered — Branch "${branch}" does not match filter "${filter}".`;
-        document.getElementById('bubble').textContent = `🔇 Filtered locally (branch "${branch}" muted).`;
+        document.getElementById('bubble').textContent = `Muted: Filtered locally (branch "${branch}" muted).`;
         return;
       }
       statusBox.className = 'status ok';
