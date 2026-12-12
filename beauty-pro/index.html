@@ -106,7 +106,7 @@
       color: var(--muted);
     }
     .lang-toggle button.active {
-      background: var(--accent);
+      background: var(--accent-dark);
       color: #fff;
     }
     .container {
@@ -133,8 +133,8 @@
     }
     .tab-btn:hover { border-color: var(--accent); }
     .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
       color: #fff;
     }
     .panel { display: none; }
@@ -273,12 +273,21 @@
     }
     .sig-box { border-top: 1px solid var(--ink); padding-top: 6px; font-size: 0.82rem; color: var(--muted); }
     .table-wrap { overflow-x: auto; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    .card, .field { min-width: 0; }
+    .starter-buttons .btn { min-height: 44px; }
+    .starter-buttons .btn:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
+    .card .starter-status:empty { margin: 0; }
     @media print {
-      header, .tabs, .no-print { display: none !important; }
+      @page { margin: 14mm; }
+      #simolabs-top-bar, header, .tabs, .no-print, button { display: none !important; }
       body { background: #fff; }
       .container { margin: 0; padding: 0; max-width: 100%; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .consent-preview { border: none; padding: 0; }
+      .grid-2 { display: block; }
+      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 12px; }
+      .consent-preview { border: none; padding: 0; overflow-wrap: anywhere; }
+      .table-wrap { overflow: visible; }
+      tr, .sig-line { break-inside: avoid; }
     }
   </style>
 </head>
@@ -323,12 +332,13 @@
       <div class="grid-2">
         <div class="card">
           <h2 data-i18n="profitTitle">Salon Profit & Service Margin Calculator</h2>
-          <p class="subtitle" data-i18n="profitSub">Calculate true net profit per appointment, hourly rate, and monthly service contribution.</p>
-          <div class="btn-row" style="margin-bottom:12px;">
+          <p class="subtitle" data-i18n="profitSub">Try a service example, then adjust prices and costs. Choose Save to add a service to your menu.</p>
+          <div class="btn-row starter-buttons" style="margin-bottom:12px;">
             <button class="btn btn-secondary btn-sm" onclick="loadPreset('lash')" data-i18n="presetLash">Preset: Lash Full Set</button>
             <button class="btn btn-secondary btn-sm" onclick="loadPreset('brow')" data-i18n="presetBrow">Preset: Brow Lamination</button>
             <button class="btn btn-secondary btn-sm" onclick="loadPreset('facial')" data-i18n="presetFacial">Preset: Custom Facial</button>
           </div>
+          <p class="subtitle no-print starter-status" id="profit-starter-status" role="status"></p>
           <div class="form-grid">
             <div class="field">
               <label data-i18n="lblServiceName">Service Name</label>
@@ -542,7 +552,11 @@
       <div class="grid-2">
         <div class="card">
           <h2 data-i18n="goalsTitle">2027 Salon Revenue Goal Planner</h2>
-          <p class="subtitle" data-i18n="goalsSub">Reverse-engineer your 2027 income target into weekly and daily client bookings.</p>
+          <p class="subtitle" data-i18n="goalsSub">Estimate how many bookings you need each day for your annual sales goal.</p>
+          <div class="btn-row starter-buttons no-print" style="margin-bottom:12px;">
+            <button class="btn btn-secondary" type="button" id="goals-starter" data-i18n="goalsStarter">Try a $60,000 sales goal</button>
+          </div>
+          <p class="subtitle no-print starter-status" id="goals-starter-status" role="status"></p>
           <div class="form-grid">
             <div class="field">
               <label data-i18n="lblAnnualGoal">2027 Revenue Goal ($)</label>
@@ -616,7 +630,9 @@
         tabLoyalty: "Loyalty & Rebooking",
         tabGoals: "2027 Revenue Planner",
         profitTitle: "Salon Profit & Service Margin Calculator",
-        profitSub: "Calculate true net profit per appointment, hourly rate, and monthly service contribution.",
+        profitSub: "Try a service example, then adjust prices and costs. Choose Save to add a service to your menu.",
+        presetLoaded: "Example loaded. You can edit the numbers.",
+        goalsStarter: "Try a $60,000 sales goal",
         presetLash: "Preset: Lash Full Set",
         presetBrow: "Preset: Brow Lamination",
         presetFacial: "Preset: Custom Facial",
@@ -665,7 +681,7 @@
         thLtv: "LTV",
         thStatus: "Status",
         goalsTitle: "2027 Salon Revenue Goal Planner",
-        goalsSub: "Reverse-engineer your 2027 income target into weekly and daily client bookings.",
+        goalsSub: "Estimate how many bookings you need each day for your annual sales goal.",
         lblAnnualGoal: "2027 Revenue Goal ($)",
         lblWeeksYear: "Working Weeks / Year",
         lblDaysWeek: "Working Days / Week",
@@ -690,7 +706,9 @@
         tabLoyalty: "Fidelidad y Citas",
         tabGoals: "Meta Ingresos 2027",
         profitTitle: "Calculadora de Ganancia y Margen por Servicio",
-        profitSub: "Calcula la ganancia neta por cita, tarifa por hora y aporte mensual.",
+        profitSub: "Prueba un servicio de ejemplo y luego ajusta los precios y costos. Pulsa Guardar para agregar un servicio al menú.",
+        presetLoaded: "Ejemplo cargado. Puedes editar las cifras.",
+        goalsStarter: "Probar una meta de ventas de $60,000",
         presetLash: "Ejemplo: Set Pestañas",
         presetBrow: "Ejemplo: Laminado Cejas",
         presetFacial: "Ejemplo: Facial",
@@ -739,7 +757,7 @@
         thLtv: "LTV",
         thStatus: "Estado",
         goalsTitle: "Planificador de Metas de Ingresos 2027",
-        goalsSub: "Convierte tu meta anual 2027 en citas semanales y diarias.",
+        goalsSub: "Estima cuántas citas necesitas al día para alcanzar tu meta anual de ventas.",
         lblAnnualGoal: "Meta Anual 2027 ($)",
         lblWeeksYear: "Semanas Laborales / Año",
         lblDaysWeek: "Días Laborales / Semana",
@@ -771,6 +789,9 @@
           el.textContent = I18N[lang][key];
         }
       });
+      for (const status of document.querySelectorAll(".starter-status")) {
+        if (status.textContent) status.textContent = I18N[lang].presetLoaded;
+      }
       renderConsent();
       renderLoyalty();
     }
@@ -797,6 +818,7 @@
       document.getElementById("p-duration").value = p.duration;
       document.getElementById("p-bookings").value = p.bookings;
       calcProfit();
+      document.getElementById("profit-starter-status").textContent = I18N[currentLang].presetLoaded;
     }
 
     function getProfitData() {
@@ -958,7 +980,12 @@
       const list = JSON.parse(localStorage.getItem("bp_loyalty") || "[]");
       const rows = [["Client", "Service", "LastVisit", "NextDue", "Visits", "LTV"]];
       list.forEach(c => rows.push([c.name, c.service, c.lastVisit, c.nextDue, c.visits || 1, Number(c.ltv).toFixed(2)]));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      function csvField(value) {
+        let text = String(value ?? '');
+        if (typeof value === 'string' && /^[\s\u0000-\u001f\u200b-\u200f\u2060\ufeff]*[=+\-@＝＋－＠]/u.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      }
+      const csv = rows.map(r => r.map(csvField).join(",")).join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -993,6 +1020,15 @@
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
+
+    document.getElementById("goals-starter").addEventListener("click", () => {
+      const example = { annual: 60000, weeks: 48, days: 4, ticket: 125, retail: 10, overhead: 800 };
+      for (const [field, value] of Object.entries(example)) {
+        document.getElementById("g-" + field).value = value;
+      }
+      calcGoals();
+      document.getElementById("goals-starter-status").textContent = I18N[currentLang].presetLoaded;
+    });
 
     document.getElementById("l-date").value = todayLocal();
     setLang(currentLang);

@@ -218,7 +218,15 @@
       color: #cbd5e1;
       margin-top: 12px;
     }
+    .grid > .card { min-width: 0; overflow-wrap: anywhere; }
+    #packetPreview { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 540px) {
+      .evidence-top { flex-wrap: wrap; }
+      .card { padding: 14px; }
+      .actions > * { width: 100%; min-height: 44px; }
+    }
   </style>
+<link rel="stylesheet" href="../demo-output.css">
 </head>
 <body>
   <div class="container">

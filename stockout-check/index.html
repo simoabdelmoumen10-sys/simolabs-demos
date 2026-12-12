@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a/k2zvonkiSXroS+Q+Hao5xPqPtBUT4RWs9ruVbnN3w='; style-src 'sha256-Fsw+NfcyUDEKF9GsK98rFmAiezEDt2Nj/JZwIKErauM='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Stockout Calculator · Riesgo de desabasto</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a/k2zvonkiSXroS+Q+Hao5xPqPtBUT4RWs9ruVbnN3w='; style-src 'sha256-R74vMLYyU3dZLV2tv/aC+AA5EucHxTUjy0IUP0FrPJM='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Stockout Calculator · Riesgo de desabasto</title>
   <meta name="description" content="Explore how inventory and demand affect replenishment timing. Estima cuándo reponer existencias según la demanda.">
   <link rel="canonical" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/stockout-check/">
   <meta property="og:type" content="website">
@@ -17,6 +17,25 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Stockout Calculator", "alternateName": "Riesgo de desabasto", "url": "https://simoabdelmoumen10-sys.github.io/simolabs-demos/stockout-check/", "image": "https://simoabdelmoumen10-sys.github.io/simolabs-demos/og/stockout-check.png", "description": "Explore how inventory and demand affect replenishment timing. Estima cuándo reponer existencias según la demanda.", "operatingSystem": "Web browser", "applicationCategory": "BusinessApplication", "offers": {"@type": "Offer", "name": "Free interactive demo", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1ead8;color:#251b17;font:16px/1.5 system-ui}main{max-width:980px;margin:auto;padding:clamp(16px,5vw,58px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid;padding-bottom:12px;gap:.5rem}h1,h2{font-family:Georgia,serif;line-height:1.06}h1{font-size:clamp(2.6rem,8vw,5rem);margin:.35em 0;letter-spacing:-.055em;max-width:14ch}p{max-width:64ch}section,form{min-width:0;background:#fff8e9;border:1px solid #9e7867;border-radius:10px;padding:clamp(12px,3vw,26px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-weight:680}textarea{width:100%;min-height:10rem;resize:vertical}button,input,textarea{font:inherit;color:#251b17;border:1px solid #785c4b;border-radius:5px;background:#fff8e9;padding:.45rem;min-height:44px}input{width:100%}button{font-weight:700}button:not(:disabled){cursor:pointer}button[type=submit]{background:#763616;color:#fff8e9}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9d510e;outline-offset:2px}.summary{color:#fff8e9;background:#43291e}.summary output{font:clamp(2rem,6vw,3.7rem)/1 Georgia;color:#ffd191;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}article{overflow-wrap:anywhere;border-top:1px solid #a58066;padding:8px 0}small{display:block;margin-top:16px}[hidden]{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+@media screen {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0672c9;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+}
+@media print {
+  @page { margin: 14mm; }
+  html, body, main { height: auto !important; max-height: none !important; overflow: visible !important; }
+  body, body * { color: #111 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  body { background: white !important; }
+  button, nav, a[href*="buy.stripe.com"], a[href*="payhip.com/buy"] { display: none !important; }
+  h1, h2, h3, caption { break-after: avoid; }
+  tr, figure, blockquote, output { break-inside: avoid; }
+  table, img, canvas, svg { max-width: 100% !important; }
+  th, td, pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  thead { display: table-header-group; }
+}
 </style>
 <body><main><header><strong>SIMOLABS / STOCKROOM BRIEF</strong><button id="lang" type="button">Español</button></header><h1 data-k="title"></h1><p data-k="lede"></p>
 <div class="grid"><form id="input">

@@ -68,7 +68,45 @@
       .kpi b { font-size: 18px; }
       .cta a { white-space: normal !important; }
     }
+
+    #executive-summary { display: none; }
+    .print-controls { margin-top: 16px; }
+    .print-controls button {
+      min-height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media print {
+      @page { size: A4 portrait; }
+      body.print-ready > :not(#executive-summary) { display: none !important; }
+      body.print-ready { margin: 0 !important; padding: 0 !important; }
+      #executive-summary {
+        display: block;
+        font: 10.5pt/1.45 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+      }
+      #executive-summary h1 { margin: 4pt 0 10pt; font-size: 24pt; line-height: 1.15; }
+      #executive-summary h2 { margin: 14pt 0 4pt; font-size: 12pt; }
+      #executive-summary p { margin: 0 0 6pt; }
+      #executive-summary dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6pt 14pt;
+        margin: 0;
+      }
+      #executive-summary dl > div { padding: 4pt 0; border-bottom: .5pt solid #999; }
+      #executive-summary dd { margin: 0; font-weight: 700; }
+      #executive-summary ul { padding-left: 14pt; margin: 0 0 6pt; }
+      #executive-summary a { display: inline !important; text-decoration: underline; }
+    }
   </style>
+<link rel="stylesheet" href="../demo-output.css">
 </head>
 <body>
 <div class="wrap">
@@ -110,7 +148,8 @@
         <thead><tr><th>Cost Driver</th><th>Manual Baseline</th><th>With Omega Kit</th><th>Monthly Savings</th></tr></thead>
         <tbody id="roiBody"></tbody>
       </table></div>
-      <div class="cta" style="flex-wrap:wrap;">
+        <div class="print-controls"><button id="print-summary" type="button">Print or save PDF</button></div>
+      <div id="pilot" class="cta" style="flex-wrap:wrap;">
         <div>
           <b>14-Day Paid Pilot ($1,500 · 25% off w/ LAUNCH25)</b>
           <div class="sub" id="ctaSub">Includes extraction pipeline, human-in-the-loop QA &amp; ERP/CSV export.</div>
@@ -124,6 +163,32 @@
   </div>
 </div>
 
+
+  <section id="executive-summary" aria-labelledby="summary-title">
+    <p>SimoLabs · Executive summary</p>
+    <h1 id="summary-title">Freight document extraction</h1>
+    <p>This estimate assumes a 0.5% automated exception rate, the full US$1,500 pilot price and zero ongoing automation fees. Payback uses 30-day months. Confirm these assumptions with your own sample before budgeting.</p>
+    <h2>Scenario inputs</h2>
+    <dl>
+      <div><dt>Monthly documents</dt><dd id="print-docs"></dd></div>
+      <div><dt>Minutes per document</dt><dd id="print-minutes"></dd></div>
+      <div><dt>Hourly labor cost</dt><dd id="print-hourly"></dd></div>
+      <div><dt>Manual exception rate</dt><dd id="print-error-rate"></dd></div>
+      <div><dt>Cost per exception</dt><dd id="print-error-cost"></dd></div>
+      <div><dt>Reduction in entry time</dt><dd id="print-reduction"></dd></div>
+    </dl>
+    <h2>Estimated impact</h2>
+    <p id="print-invalid" hidden>Complete all inputs within their allowed ranges to calculate an estimate.</p>
+    <dl>
+      <div><dt>Monthly savings</dt><dd id="print-monthly"></dd></div>
+      <div><dt>Time saved per month</dt><dd id="print-hours"></dd></div>
+      <div><dt>Annual savings before pilot fee</dt><dd id="print-annual"></dd></div>
+      <div><dt>Year 1 after pilot fee</dt><dd id="print-net"></dd></div>
+      <div><dt>Pilot payback</dt><dd id="print-payback"></dd></div>
+    </dl>
+    <h2>Optional support</h2>
+    <p><a href="https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e">14-day paid pilot · US$1,500</a></p>
+  </section>
 <script>
 function fmt(n) {
   const magnitude = Math.abs(n);
@@ -183,6 +248,30 @@ function update() {
 
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
 update();
+
+function buildPrintSummary() {
+  update();
+  const byId = id => document.getElementById(id);
+  const write = (field, value) => { byId('print-' + field).textContent = value; };
+  const input = id => byId(id).value;
+  const decorate = (id, prefix, suffix) => input(id) ? prefix + input(id) + suffix : '—';
+  write('docs', decorate('docs', '', ''));
+  write('minutes', decorate('minsPerDoc', '', ''));
+  write('hourly', decorate('hourly', 'US$', ' / hour'));
+  write('error-rate', decorate('errRate', '', '%'));
+  write('error-cost', decorate('errCost', 'US$', ''));
+  write('reduction', decorate('autoPct', '', '%'));
+  const readings = {monthly: 'kpiMonthly', hours: 'kpiHours', annual: 'kpiAnnual', net: 'ctaNet', payback: 'kpiPayback'};
+  for (const [field, id] of Object.entries(readings)) write(field, byId(id).textContent);
+  byId('print-invalid').hidden = byId('invalid').hidden;
+}
+
+document.body.classList.add('print-ready');
+window.addEventListener('beforeprint', buildPrintSummary);
+document.getElementById('print-summary').addEventListener('click', () => {
+  buildPrintSummary();
+  window.print();
+});
 </script>
 </body>
 </html>

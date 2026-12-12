@@ -1,0 +1,19 @@
+@media screen {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0672c9;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+}
+@media print {
+  @page { margin: 14mm; }
+  html, body, main { height: auto !important; max-height: none !important; overflow: visible !important; }
+  body, body * { color: #111 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  body { background: white !important; }
+  button, nav, a[href*="buy.stripe.com"], a[href*="payhip.com/buy"] { display: none !important; }
+  h1, h2, h3, caption { break-after: avoid; }
+  tr, figure, blockquote, output { break-inside: avoid; }
+  table, img, canvas, svg { max-width: 100% !important; }
+  th, td, pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  thead { display: table-header-group; }
+}
