@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3PL Freight Quote ROI Calculator (EN/ES) — SimoLabs</title>
+<meta name="description" content="Free bilingual freight ROI calculator for brokers/3PLs: BOL, pedimento and invoice entry cost with synced sliders and 12-month cumulative savings chart.">
+<link rel="canonical" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/3pl-freight-quote-roi-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SimoLabs">
+<meta property="og:title" content="3PL Freight Quote ROI Calculator (EN/ES) — SimoLabs">
+<meta property="og:description" content="Free bilingual freight ROI calculator for brokers/3PLs: BOL, pedimento and invoice entry cost with synced sliders and 12-month cumulative savings chart.">
+<meta property="og:url" content="https://simoabdelmoumen10-sys.github.io/simolabs-demos/3pl-freight-quote-roi-calculator/">
+<meta property="og:image" content="https://simoabdelmoumen10-sys.github.io/simolabs-demos/assets/og/freight-roi-1280x640.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://simoabdelmoumen10-sys.github.io/simolabs-demos/assets/og/freight-roi-1280x640.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%2312554e'/></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#070b09;color:#eef3f0;font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:36px 22px 72px}
+.eyebrow{font-size:13px;letter-spacing:3px;font-weight:700;color:#5eead4}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lang button{background:#0e1512;color:#eef3f0;border:1px solid #2a3a34;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.lang button.on{background:#12574e;border-color:#12574e}
+h1{font-size:46px;line-height:1.12;letter-spacing:-.5px;margin:18px 0 16px;max-width:880px}
+.intro{font-size:19px;color:#c7d2cc;max-width:840px}
+.embed{margin:34px 0 8px;border:1px solid #233029;border-radius:18px;overflow:hidden;background:#0b100e}
+.embed iframe{width:100%;height:720px;border:0;display:block}
+.embedlink{display:inline-block;margin:10px 0 0;color:#5eead4;font-weight:700}
+h2{font-size:28px;margin:44px 0 14px}
+ul{margin-left:22px;color:#d7e0da}
+li{margin:8px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+th,td{border:1px solid #233029;padding:12px 14px;text-align:left;vertical-align:top}
+th{background:#0e1512;color:#5eead4}
+.faq{border:1px solid #233029;border-radius:14px;padding:18px 20px;margin:12px 0;background:#0b100e}
+.faq h3{font-size:19px;margin-bottom:8px}
+.faq p{color:#c7d2cc}
+.cta{margin-top:44px;background:#0e1512;border:1px solid #12574e;border-radius:18px;padding:28px}
+.btn{display:inline-block;background:#12574e;color:#fff;text-decoration:none;font-weight:800;padding:14px 24px;border-radius:999px;margin:8px 8px 0 0}
+.btn.alt{background:transparent;border:1px solid #5eead4;color:#5eead4}
+.note{color:#8fa39a;font-size:14px;margin-top:22px}
+@media(max-width:640px){h1{font-size:34px}.embed iframe{height:640px}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SimoLabs Freight ROI Calculator", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": ["en", "es"], "url": "https://simoabdelmoumen10-sys.github.io/simolabs-demos/3pl-freight-quote-roi-calculator/", "offers": {"@type": "Offer", "priceCurrency": "USD", "price": "1500", "url": "https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e"}, "description": "Free bilingual freight ROI calculator for brokers/3PLs: BOL, pedimento and invoice entry cost with synced sliders and 12-month cumulative savings chart."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the ROI number a promise?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is an illustrative model using your inputs. The paid pilot exists to measure your real baseline on a small redacted batch before any wider rollout."}}, {"@type": "Question", "name": "What documents does the pilot cover?", "acceptedAnswer": {"@type": "Answer", "text": "One document type first (for example BOLs, commercial invoices or pedimentos) on one lane, with exceptions and review time logged."}}, {"@type": "Question", "name": "What does the $1,500 pilot include?", "acceptedAnswer": {"@type": "Answer", "text": "A 14-day extraction pilot: field map, exception log and manual-vs-automated time comparison you keep either way. CONFIRM scope together before paying."}}, {"@type": "Question", "name": "Is there a cheaper first step?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — the $49 self-service Legal Contract Studio (RB-03) via Stripe, linked below."}}]}</script>
+</head>
+<body>
+<main>
+<div class="top">
+<div class="eyebrow">SIMOLABS · FREE LIVE DEMO · EN/ES</div>
+<div class="lang"><button type="button" data-l="en" class="on">EN</button> <button type="button" data-l="es">ES</button></div>
+</div>
+<h1 data-en="3PL freight ROI calculator — what do manual documents really cost?" data-es="Calculadora ROI para 3PL: ¿cuánto cuestan realmente los documentos manuales?">3PL freight ROI calculator — what do manual documents really cost?</h1>
+<p class="intro" data-en="Every BOL, pedimento and invoice your team re-keys has a price. Model your monthly volume, minutes per document and exception cost below — the chart accumulates 12 months of savings against the one-time pilot." data-es="Cada BOL, pedimento y factura que tu equipo reescribe tiene un costo. Modela tu volumen mensual, minutos por documento y costo de excepciones: el gráfico acumula 12 meses de ahorro frente al piloto único.">Every BOL, pedimento and invoice your team re-keys has a price. Model your monthly volume, minutes per document and exception cost below — the chart accumulates 12 months of savings against the one-time pilot.</p>
+<div class="embed"><iframe src="../freight-roi/" title="SimoLabs Freight ROI Calculator — live demo" loading="lazy"></iframe></div>
+<a class="embedlink" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/freight-roi/">Open the full-screen live calculator →</a>
+<h2 data-en="How it works" data-es="Cómo funciona">How it works</h2>
+<ul><li><span data-en="Synced sliders + 12-month cumulative savings chart" data-es="Deslizadores sincronizados y gráfico de ahorro acumulado a 12 meses">Synced sliders + 12-month cumulative savings chart</span></li>
+<li><span data-en="Exception-rate and payback badge built in" data-es="Tasa de excepciones e insignia de recuperación incluidas">Exception-rate and payback badge built in</span></li>
+<li><span data-en="Illustrative model — your volumes, your baseline" data-es="Modelo ilustrativo: tus volúmenes, tu línea base">Illustrative model — your volumes, your baseline</span></li></ul>
+<h2 data-en="One-time vs subscription SaaS" data-es="Pago único vs. SaaS por suscripción">One-time vs subscription SaaS</h2>
+<table>
+<tr><th data-en="Subscription software" data-es="Software por suscripción">Subscription software</th><th data-en="SimoLabs kit" data-es="Kit SimoLabs">SimoLabs kit</th></tr>
+<tr><td data-en="$49/month = $588/year, every year" data-es="$49/mes = $588/año, cada año">$49/month = $588/year, every year</td><td data-en="One-time payment — yours forever" data-es="Pago único: tuyo para siempre">One-time payment — yours forever</td></tr>
+<tr><td data-en="Account required; data lives on their servers" data-es="Cuenta obligatoria; tus datos viven en sus servidores">Account required; data lives on their servers</td><td data-en="No account; data stays on your device" data-es="Sin cuenta; tus datos quedan en tu dispositivo">No account; data stays on your device</td></tr>
+<tr><td data-en="Stops working when you cancel" data-es="Deja de funcionar si cancelas">Stops working when you cancel</td><td data-en="Offline files you keep and can re-download from your receipt" data-es="Archivos offline que conservas siempre">Offline files you keep and can re-download from your receipt</td></tr>
+</table>
+<h2 data-en="Frequently asked questions" data-es="Preguntas frecuentes">Frequently asked questions</h2>
+<div class="faq"><h3 data-en="Is the ROI number a promise?" data-es="Is the ROI number a promise?">Is the ROI number a promise?</h3><p data-en="No. It is an illustrative model using your inputs. The paid pilot exists to measure your real baseline on a small redacted batch before any wider rollout." data-es="No. It is an illustrative model using your inputs. The paid pilot exists to measure your real baseline on a small redacted batch before any wider rollout.">No. It is an illustrative model using your inputs. The paid pilot exists to measure your real baseline on a small redacted batch before any wider rollout.</p></div>
+<div class="faq"><h3 data-en="What documents does the pilot cover?" data-es="What documents does the pilot cover?">What documents does the pilot cover?</h3><p data-en="One document type first (for example BOLs, commercial invoices or pedimentos) on one lane, with exceptions and review time logged." data-es="One document type first (for example BOLs, commercial invoices or pedimentos) on one lane, with exceptions and review time logged.">One document type first (for example BOLs, commercial invoices or pedimentos) on one lane, with exceptions and review time logged.</p></div>
+<div class="faq"><h3 data-en="What does the $1,500 pilot include?" data-es="What does the $1,500 pilot include?">What does the $1,500 pilot include?</h3><p data-en="A 14-day extraction pilot: field map, exception log and manual-vs-automated time comparison you keep either way. CONFIRM scope together before paying." data-es="A 14-day extraction pilot: field map, exception log and manual-vs-automated time comparison you keep either way. CONFIRM scope together before paying.">A 14-day extraction pilot: field map, exception log and manual-vs-automated time comparison you keep either way. CONFIRM scope together before paying.</p></div>
+<div class="faq"><h3 data-en="Is there a cheaper first step?" data-es="Is there a cheaper first step?">Is there a cheaper first step?</h3><p data-en="Yes — the $49 self-service Legal Contract Studio (RB-03) via Stripe, linked below." data-es="Yes — the $49 self-service Legal Contract Studio (RB-03) via Stripe, linked below.">Yes — the $49 self-service Legal Contract Studio (RB-03) via Stripe, linked below.</p></div>
+<div class="cta">
+<h2 style="margin-top:0" data-en="Try it free, own it once" data-es="Pruébalo gratis, hazlo tuyo una vez">Try it free, own it once</h2>
+<a class="btn" href="https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e">Freight Document Pilot — $1,500 (Stripe)</a>
+<a class="btn alt" href="https://buy.stripe.com/3cIeVf6RA3Ht61Q9579bO0g">Self-service studio — $49 (Stripe)</a>
+<p class="note" data-en="Illustrative samples only — no outcome is guaranteed. Secure checkout by Stripe/Payhip. Founding Sponsor $29 also available on the demo hub." data-es="Ejemplos ilustrativos: ningún resultado está garantizado. Pago seguro vía Stripe/Payhip.">Illustrative samples only — no outcome is guaranteed. Secure checkout by Stripe/Payhip. Founding Sponsor $29 also available on the demo hub.</p>
+</div>
+<p class="note"><a href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/" style="color:#5eead4">← SimoLabs demo hub (21 live tools)</a></p>
+</main>
+<script>
+const B=document.querySelectorAll('.lang button');
+function setL(l){document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l==='es'?'es':'en']});B.forEach(b=>b.classList.toggle('on',b.dataset.l===l));document.documentElement.lang=l}
+B.forEach(b=>b.addEventListener('click',()=>setL(b.dataset.l)));
+</script>
+</body>
+</html>
