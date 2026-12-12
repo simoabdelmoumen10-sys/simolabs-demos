@@ -200,6 +200,17 @@
     .print-copy { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 </style>
+<style>
+  :root{--accent:#0F766E;--accent-soft:#e6f4f1;--rest:#0F766E;--rest-bg:#e6f4f1}
+  .stat-val{font-variant-numeric:tabular-nums}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+  button:active{transform:scale(.97)}
+  .founder-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+  .cf-ring-wrap{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .cf-ring{transform:rotate(-90deg)}
+  .cf-cta{display:inline-block;background:#0F766E;color:#fff!important;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}
+  @media print{.founder-row,.cf-ring-wrap,.cf-cta{display:none!important}}
+</style>
 </head>
 <body>
 <div id="simolabs-top-bar" style="background:#0f172a;color:#f8fafc;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;border-bottom:1px solid #334155;">
@@ -315,6 +326,12 @@
         <div class="stat-box"><div class="stat-label" id="lblExpense">Total Expenses</div><div class="stat-val" id="valExpense">$0.00</div></div>
         <div class="stat-box"><div class="stat-label" id="lblNet">Net Balance</div><div class="stat-val" id="valNet">$0.00</div></div>
         <div class="stat-box"><div class="stat-label" id="lblCount">Entries</div><div class="stat-val" id="valCount">0</div></div>
+      </div>
+      <div class="cf-ring-wrap" aria-hidden="true"><svg class="cf-ring" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#dce1ee" stroke-width="7"/><circle id="cfRingArc" cx="36" cy="36" r="30" fill="none" stroke="#0F766E" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg><span>Income share of tracked cashflow</span></div>
+      <div class="founder-row">
+        <button id="founderPreset" class="primary" type="button">Load founder sample month</button>
+        <a class="cf-cta" href="https://payhip.com/b/K1k5v" target="_blank" rel="noopener">Get the 2027 Planner — $19</a>
+        <span id="founderStatus" role="status"></span>
       </div>
       <div class="form-row">
         <input type="date" id="cfDate" min="2027-01-01" max="2027-12-31" value="2027-01-04">
@@ -781,6 +798,43 @@
   renderTasks();
   renderWins();
   renderCashflow();
+})();
+</script>
+<script>
+(function () {
+  var CIRC = 188.5;
+  var arc = document.getElementById('cfRingArc');
+  function parseMoney(t) {
+    var n = parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+  function syncRing() {
+    var inc = parseMoney(document.getElementById('valIncome').textContent);
+    var exp = parseMoney(document.getElementById('valExpense').textContent);
+    var pct = (inc + exp) > 0 ? (inc / (inc + exp)) * 100 : 0;
+    arc.setAttribute('stroke-dashoffset', (CIRC * (1 - pct / 100)).toFixed(1));
+  }
+  ['valIncome', 'valExpense'].forEach(function (id) {
+    new MutationObserver(syncRing).observe(document.getElementById(id), { childList: true, characterData: true, subtree: true });
+  });
+  syncRing();
+
+  document.getElementById('founderPreset').addEventListener('click', function () {
+    var rows = [
+      ['income', 'Consulting', '2500'],
+      ['income', 'Product sales', '900'],
+      ['expense', 'Studio', '180'],
+      ['expense', 'Marketing', '95']
+    ];
+    rows.forEach(function (r) {
+      document.getElementById('cfDate').value = '2027-01-04';
+      document.getElementById('cfType').value = r[0];
+      document.getElementById('cfDesc').value = r[1];
+      document.getElementById('cfAmount').value = r[2];
+      document.getElementById('addCfBtn').click();
+    });
+    document.getElementById('founderStatus').textContent = 'Sample month loaded (4 entries).';
+  });
 })();
 </script>
 </body>

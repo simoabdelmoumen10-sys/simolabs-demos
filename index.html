@@ -44,7 +44,27 @@
       font-weight: 700;
       font-size: 14px;
       text-decoration: none;
+      font-variant-numeric: tabular-nums;
+      transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease;
     }
+    .btn:hover { opacity: 0.92; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn:active { transform: scale(0.97); }
+    .trust-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .trust-item { display: inline-flex; align-items: center; gap: 6px; }
+    .trust-item svg { width: 15px; height: 15px; stroke: var(--emerald); flex-shrink: 0; }
     .btn-primary { background: var(--accent); color: #090d16; }
     .btn-emerald { background: var(--emerald); color: #052e16; }
     .btn-outline { border: 1px solid var(--border); color: var(--text); }
@@ -94,6 +114,16 @@
     .card:focus-within,.card:hover{border-color:#79dfbf}
     .btn-primary{background:#79dfbf}
     @media(max-width:560px){.container{padding:26px 14px}.btn{padding:9px 10px}.card{padding:18px}header{padding:16px 14px}}
+    .pricing{margin-top:48px}
+    .pricing h2{font-size:1.6rem;margin-bottom:8px}
+    .pricing .lede{color:var(--muted);max-width:65ch;margin-bottom:20px}
+    .compare{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    .compare th,.compare td{border:1px solid var(--border);padding:12px;text-align:left;vertical-align:top}
+    .compare th{background:var(--surface-2)}
+    .compare-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+    .sponsor{margin-top:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px}
+    .sponsor b{font-size:1.05rem}
+    .sponsor p{color:var(--muted);font-size:14px;margin-top:4px;max-width:60ch}
   </style>
 <link rel="stylesheet" href="studio-guide.css">
   <script defer src="studio-guide.js"></script>
@@ -112,6 +142,11 @@
     <section class="hero">
       <h1>Try a tool with sample data</h1>
       <p>Choose a question, test the numbers and decide whether you need the full tool.</p>
+      <div class="trust-bar" aria-label="Product guarantees">
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>100% Offline Ready</span>
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Zero Subscription</span>
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Instant Browser Execution</span>
+      </div>
 
     </section>
 
@@ -271,6 +306,24 @@
         <div><div class="card-tag">Free demo</div><h2>WhatsApp Alerts</h2><p>Preview a sample notification workflow.</p></div>
         <div class="card-actions"><a class="btn btn-primary" href="whatsapp-alerts/">Try demo</a></div>
       </article>
+    </section>
+    <section class="pricing" aria-labelledby="pricingTitle">
+      <h2 id="pricingTitle">Offline kits vs. subscriptions</h2>
+      <p class="lede">Every demo above runs in your browser with sample data. The paid kits below are the same tools, downloaded once — no account, no monthly fee, and no data leaving your machine.</p>
+      <div class="compare-wrap" tabindex="0" role="region" aria-label="Offline kits compared with subscriptions">
+        <table class="compare">
+          <thead><tr><th scope="col">Offline kit (one-time)</th><th scope="col">Typical SaaS ($49/mo)</th></tr></thead>
+          <tbody>
+            <tr><td>Pay once, keep forever. Updates when you redownload.</td><td>$588 per year, every year — stop paying and lose access.</td></tr>
+            <tr><td>Works offline in any modern browser; your numbers never leave the device.</td><td>Needs an account, a connection, and sends your data to a third party.</td></tr>
+            <tr><td>Single-file HTML tools you can audit, print, and archive.</td><td>Black-box dashboard; export limits often hide behind higher tiers.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sponsor">
+        <div><b>Founding Sponsor — $29, once</b><p>Back the next batch of bilingual demos (freight, chargeback, planner, salon) and get the Excel companion kit when it ships. One payment, no subscription.</p></div>
+        <a class="btn btn-primary" href="https://buy.stripe.com/eVqaEZgsa1zl1LA4OR9bO0h" target="_blank" rel="noopener">Become a Founding Sponsor — $29</a>
+      </div>
     </section>
   </main>
 

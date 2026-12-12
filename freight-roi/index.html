@@ -106,6 +106,18 @@
       #executive-summary a { display: inline !important; text-decoration: underline; }
     }
   </style>
+<style>
+  body{background:var(--bg)}
+  .kpi b,.kpi span,#ctaNet{font-variant-numeric:tabular-nums}
+  input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:active,a:active{transform:scale(.97)}
+  #pilot a{background:#0F766E!important;color:#fff!important}
+  .slider-synced{width:100%;margin-top:6px;accent-color:#0F766E}
+  #cumChartWrap{margin-top:16px}
+  #cumChartWrap h3{font-size:13px;margin-bottom:6px}
+  #paybackBadge{display:inline-block;margin-top:8px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media print{.slider-synced,#cumChartWrap,#paybackBadge{display:none!important}}
+</style>
 <link rel="stylesheet" href="../demo-output.css">
 </head>
 <body>
@@ -272,6 +284,73 @@ document.getElementById('print-summary').addEventListener('click', () => {
   buildPrintSummary();
   window.print();
 });
+</script>
+<script>
+(function () {
+  var RANGES = {
+    docs: [0, 10000, 50], minsPerDoc: [1, 60, 1], hourly: [0, 200, 1],
+    errRate: [0, 50, 0.5], errCost: [0, 500, 5], autoPct: [0, 100, 1]
+  };
+  var sliders = {};
+  Object.keys(RANGES).forEach(function (id) {
+    var num = document.getElementById(id);
+    if (!num) return;
+    var r = document.createElement('input');
+    r.type = 'range'; r.className = 'slider-synced';
+    r.min = RANGES[id][0]; r.max = RANGES[id][1]; r.step = RANGES[id][2];
+    r.value = num.value; r.setAttribute('aria-label', 'Slider for ' + id);
+    sliders[id] = r;
+    num.after(r);
+    r.addEventListener('input', function () {
+      num.value = r.value;
+      num.dispatchEvent(new Event('input', { bubbles: true }));
+      drawChart(); syncBadge();
+    });
+    num.addEventListener('input', function () {
+      if (document.activeElement !== r) r.value = num.value;
+      drawChart(); syncBadge();
+    });
+  });
+  var wrap = document.createElement('div');
+  wrap.id = 'cumChartWrap';
+  wrap.innerHTML = '<h3>12-month cumulative savings (after $1,500 pilot)</h3><svg id="cumChart" width="100%" height="140" viewBox="0 0 560 140" preserveAspectRatio="none" role="img" aria-label="Cumulative savings chart"></svg>';
+  document.getElementById('pilot').before(wrap);
+  var svg = wrap.querySelector('#cumChart');
+  function monthlySaved() {
+    var docs = val('docs'), mins = val('minsPerDoc'), hourly = val('hourly');
+    var errRate = val('errRate') / 100, errCost = val('errCost'), autoPct = val('autoPct') / 100;
+    var manualLabor = (docs * mins) / 60 * hourly;
+    var laborSaved = manualLabor * autoPct;
+    var errorSaved = docs * errRate * errCost - docs * 0.005 * errCost;
+    return laborSaved + errorSaved;
+  }
+  function drawChart() {
+    var m = monthlySaved();
+    var cum = [];
+    for (var i = 0; i <= 12; i++) { cum.push(i * m - 1500); }
+    var lo = Math.min(0, cum[0]), hi = Math.max(1, cum[12]);
+    var pts = [];
+    for (var j = 0; j <= 12; j++) {
+      var x = 20 + j * (520 / 12);
+      var y = 120 - ((cum[j] - lo) / (hi - lo)) * 100;
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    var zeroY = (120 - ((0 - lo) / (hi - lo)) * 100).toFixed(1);
+    svg.innerHTML = '<line x1="20" x2="540" y1="' + zeroY + '" y2="' + zeroY + '" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>'
+      + '<polyline fill="none" stroke="#0F766E" stroke-width="2.5" points="' + pts.join(' ') + '"/>'
+      + '<text x="20" y="134" fill="#94a3b8" font-size="11">Month 0</text>'
+      + '<text x="500" y="134" fill="#94a3b8" font-size="11">Month 12</text>';
+  }
+  var badge = document.createElement('span');
+  badge.id = 'paybackBadge';
+  document.getElementById('pilot').querySelector('div').append(badge);
+  function syncBadge() {
+    var t = document.getElementById('kpiPayback').textContent;
+    badge.textContent = t === 'No payback' ? 'No payback at current inputs' : 'Pays back the $1,500 pilot in ' + t;
+  }
+  new MutationObserver(syncBadge).observe(document.getElementById('kpiPayback'), { childList: true });
+  drawChart(); syncBadge();
+})();
 </script>
 </body>
 </html>

@@ -181,6 +181,21 @@
       #executive-summary a { display: inline !important; text-decoration: underline; }
     }
   </style>
+<style>
+  #winProb,.kpi-val{font-variant-numeric:tabular-nums}
+  button:focus-visible,a:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+  button:active{transform:scale(.97)}
+  .cb-ring-wrap{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .cb-ring{transform:rotate(-90deg)}
+  .cb-ring-label{font-size:13px;color:var(--muted)}
+  #reasonChecklist{margin-top:14px;border:1px solid var(--border,#334155);border-radius:10px;padding:12px 14px;font-size:13.5px}
+  #reasonChecklist h3{font-size:13px;margin-bottom:6px}
+  #reasonChecklist ul{padding-left:18px}
+  #reasonChecklist li{margin:3px 0}
+  #copyLetter{margin-left:8px}
+  #copyStatus{font-size:13px;color:var(--muted);margin-left:8px}
+  @media print{.cb-ring-wrap,#reasonChecklist,#copyLetter,#copyStatus{display:none!important}}
+</style>
 <link rel="stylesheet" href="../demo-output.css">
 </head>
 <body>
@@ -239,6 +254,7 @@
 
       <div class="card">
         <h2>Live Assessment</h2>
+        <div class="cb-ring-wrap" aria-hidden="true"><svg class="cb-ring" width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#22314a" stroke-width="7"/><circle id="cbRingArc" cx="40" cy="40" r="34" fill="none" stroke="#0F766E" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><span class="cb-ring-label">Evidence score ring<br>(illustrative only — not a prediction)</span></div>
         <div class="kpi-grid">
           <div class="kpi">
             <div class="kpi-label">Illustrative evidence score</div>
@@ -253,7 +269,8 @@
           Sample ratio
         </div>
         <p id="recommendation" style="color:var(--muted);font-size:14px;margin-top:16px;"></p>
-        <div class="print-controls"><button id="print-summary" type="button">Print or save PDF</button></div>
+        <div id="reasonChecklist" aria-live="polite"></div>
+        <div class="print-controls"><button id="print-summary" type="button">Print or save PDF</button><button id="copyLetter" type="button">Copy evidence letter</button><span id="copyStatus" role="status"></span></div>
       </div>
     </section>
 
@@ -428,6 +445,56 @@
       buildPrintSummary();
       window.print();
     });
+  </script>
+  <script>
+  (function () {
+    var CIRC = 213.6;
+    var arc = document.getElementById('cbRingArc');
+    var win = document.getElementById('winProb');
+    function syncRing() {
+      var score = parseFloat(win.textContent) || 0;
+      var clamped = Math.max(0, Math.min(100, score));
+      arc.setAttribute('stroke-dashoffset', (CIRC * (1 - clamped / 100)).toFixed(1));
+      arc.setAttribute('stroke', score >= 65 ? '#10B981' : score >= 45 ? '#F59E0B' : '#F43F5E');
+    }
+    if (win) new MutationObserver(syncRing).observe(win, { childList: true, characterData: true, subtree: true });
+    syncRing();
+
+    var CHECKLISTS = {
+      fraudulent: ['AVS + CVC match result for this transaction', '3-D Secure / Radar authentication log', 'IP address and device fingerprint match', 'Account creation and order details that differ from the cardholder norm', 'Signed terms accepted before purchase'],
+      subscription_canceled: ['Cancellation policy shown at signup, with timestamp', 'Cancellation / reminder emails actually sent', 'Usage logs after the claimed cancellation date', 'Signed terms with the renewal and refund terms'],
+      product_not_received: ['Tracking number and carrier delivery scan', 'Delivery address matched to the order', 'Download / access / usage logs for digital goods', 'Customer contact attempts with dates'],
+      general: ['Full order timeline with dates', 'Communication log with the customer', 'Applicable terms version accepted at checkout', 'Any delivery, access, or usage records']
+    };
+    var reasonSel = document.getElementById('reason');
+    var box = document.getElementById('reasonChecklist');
+    function renderChecklist() {
+      var items = CHECKLISTS[reasonSel.value] || CHECKLISTS.general;
+      var title = reasonSel.selectedOptions && reasonSel.selectedOptions[0] ? reasonSel.selectedOptions[0].textContent : 'Evidence checklist';
+      box.textContent = '';
+      var h = document.createElement('h3');
+      h.textContent = 'Evidence to gather — ' + title;
+      var ul = document.createElement('ul');
+      items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.append(li); });
+      box.append(h, ul);
+    }
+    reasonSel.addEventListener('change', renderChecklist);
+    renderChecklist();
+
+    var cpBtn = document.getElementById('copyLetter');
+    var cpStatus = document.getElementById('copyStatus');
+    cpBtn.addEventListener('click', async function () {
+      buildPrintSummary();
+      var txt = document.getElementById('executive-summary').innerText;
+      try { await navigator.clipboard.writeText(txt); cpStatus.textContent = 'Copied'; }
+      catch (e) {
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.append(ta); ta.select();
+        try { document.execCommand('copy'); cpStatus.textContent = 'Copied'; } catch (_) { cpStatus.textContent = 'Copy failed'; }
+        ta.remove();
+      }
+    });
+  })();
   </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qXV35wIY3IUQ+UvZi1vn9VR050C1BXUBpZrZ2YmKg8s='; style-src 'sha256-So75AqMgKqwJZoNT35OogSP/XvqoKO5GQyQSvn8GlaQ='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-If0lnmySkFCkfnr7Y19TyQATP/7jovHn9IN+DNhl2r8='; style-src 'sha256-kzOaMyLhyNLOfCsmKRWeC1OMvt5Mim8lrmXBtfQhcaw='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <title>Discount Calculator · Calculadora de descuentos y margen</title>
   <meta name="description" content="Compare profit per unit before and after a price cut. Compara la ganancia por unidad antes y después de una rebaja.">
   <link rel="canonical" href="https://simoabdelmoumen10-sys.github.io/simolabs-demos/discount-check/">
@@ -25,7 +25,14 @@ h1{font-size:clamp(2.35rem,7vw,5.2rem);letter-spacing:-.04em;max-width:16ch;marg
 h2{font-size:1.8rem;margin:.15em 0 .6em}.lede{max-width:65ch;margin:0 0 1.5rem}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
 section,form{min-width:0;border:1px solid #976b84;border-radius:15px;padding:clamp(14px,3vw,24px);background:#fffaf4}
-.hero-output{background:#431f39;color:#fff9ef}.hero-output output{display:block;min-height:1.17em;font:clamp(2.2rem,5.5vw,3.8rem)/1.1 Georgia,serif;color:#ffda99;overflow-wrap:anywhere}
+.hero-output{background:#431f39;color:#fff9ef}.hero-output output{display:block;min-height:1.17em;font:clamp(2.2rem,5.5vw,3.8rem)/1.1 Georgia,serif;color:#ffda99;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #733052;outline-offset:2px}
+button:active{transform:scale(0.97)}
+.gauge-wrap{margin:12px 0;display:flex;align-items:center;gap:14px}
+#gaugeLabel{font-size:.85rem;font-variant-numeric:tabular-nums}
+.sensitivity-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.82rem;font-variant-numeric:tabular-nums}
+.sensitivity-table th,.sensitivity-table td{padding:6px 8px;border-bottom:1px solid rgba(255,249,239,.18);text-align:right}
+.sensitivity-table th:first-child,.sensitivity-table td:first-child{text-align:left}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem}.span{grid-column:1/-1}
 label{font-weight:720;min-width:0}.hint{color:#574750;font-size:.87rem}
 input,select,textarea,button{font:inherit;color:#291b28}.control,input,select,textarea{border:1px solid #846a7b;border-radius:8px;padding:.55rem;background:#fffdf9}
@@ -85,8 +92,9 @@ footer{font-size:.87rem;margin-top:1rem} [hidden]{display:none!important}
 
 <button id="sample" type="button" data-t="sample" data-mode="batch"></button>
 <button id="reset" type="button" data-t="clear" data-mode="batch"></button>
+<button type="button" class="preset" data-mode="single" data-price="35.1">Mild −10%</button><button type="button" class="preset" data-mode="single" data-price="22">Typical −44%</button><button type="button" class="preset" data-mode="single" data-price="14">Deep −64%</button>
 </div></form>
-<section class="hero-output" aria-labelledby="resultTitle"><h2 id="resultTitle" data-t="result"></h2><output id="count" aria-live="polite" aria-atomic="true">—</output><p id="status" role="status"></p><p id="detail"></p><p data-t="limit"></p></section></div>
+<section class="hero-output" aria-labelledby="resultTitle"><h2 id="resultTitle" data-t="result"></h2><output id="count" aria-live="polite" aria-atomic="true">—</output><div class="gauge-wrap" data-mode="single"><svg id="marginGauge" width="140" height="76" viewBox="0 0 140 76" aria-label="Margin floor gauge"><path d="M14 66 A56 56 0 0 1 126 66" fill="none" stroke="rgba(255,249,239,0.2)" stroke-width="10" stroke-linecap="round"/><path id="gaugeArc" d="M14 66 A56 56 0 0 1 126 66" fill="none" stroke="#ffda99" stroke-width="10" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176"/></svg><span id="gaugeLabel">Margin floor: 35%</span></div><p id="status" role="status"></p><p id="detail"></p><div class="actions" data-mode="single"><button type="button" id="copySummary">Copy summary</button><span id="copyStatus" role="status"></span></div><table class="sensitivity-table" data-mode="single" aria-label="Discount sensitivity matrix"><thead><tr><th>Discount</th><th>Price</th><th>Margin</th></tr></thead><tbody id="sensitivityBody"></tbody></table><p data-t="limit"></p></section></div>
 <section id="report" data-mode="batch" hidden><h2 data-t="report"></h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Audit table"><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-t="rows"></th><th role="columnheader" scope="col">SKU</th><th role="columnheader" scope="col" data-t="prices"></th><th role="columnheader" scope="col" data-t="margin"></th><th role="columnheader" scope="col" data-t="decision"></th></tr></thead><tbody id="body" role="rowgroup"></tbody></table></div>
 <div class="actions"><button id="csv" type="button" data-t="csv" disabled></button><button id="json" type="button" data-t="json" disabled></button></div>
@@ -217,6 +225,23 @@ function run(){
   result={rows:compute(csvRead(c),csvRead(p),settings),settings};error=null;
  }catch(e){result=null;error=e;}
  display();
+ if(!FULL&&result&&result.rows&&result.rows[0]){
+  const cur=parseFloat(get("current").value)||0,cost=parseFloat(get("cost").value)||0,prop=parseFloat(get("newPrice").value)||0,tgt=parseFloat(get("target").value)||0;
+  const margin=prop>0?((prop-cost)/prop)*100:0;
+  const clamped=Math.max(0,Math.min(1,margin/100));
+  const arc=get("gaugeArc"),lbl=get("gaugeLabel"),tbody=get("sensitivityBody");
+  if(arc){arc.setAttribute("stroke-dashoffset",(176*(1-clamped)).toFixed(1));arc.setAttribute("stroke",margin>=tgt?"#10B981":"#F43F5E");}
+  if(lbl)lbl.textContent=`Margin floor: ${tgt.toFixed(0)}% · Now: ${margin.toFixed(1)}%`;
+  if(tbody&&cur>0){
+   tbody.textContent="";
+   for(const d of [5,10,15,20,25]){
+    const p=cur*(1-d/100),m=p>0?((p-cost)/p)*100:0;
+    const tr=document.createElement("tr");
+    for(const txt of [d+"%",p.toFixed(2),m.toFixed(1)+"%"]){const td=document.createElement("td");td.textContent=txt;tr.append(td);}
+    tbody.append(tr);
+   }
+  }
+ }
 }
 const version={catalog:0,proposal:0};
 for(const id of ["catalog","proposal"]){
@@ -240,6 +265,13 @@ for(const kind of ["csv","json"])get(kind).addEventListener("click",()=>{
  const blob=new Blob([kind==="csv"?csvReport(result.rows,result.settings.currency):jsonReport(result.rows,result.settings)],{type:kind==="csv"?"text/csv;charset=utf-8":"application/json"});
  const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="price-preflight-review."+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{get("newPrice").value=b.dataset.price;run();}));
+{const cb=get("copySummary"),cs=get("copyStatus");
+if(cb)cb.addEventListener("click",async()=>{
+ const txt=[get("count").textContent,get("status").textContent,get("detail").textContent,get("gaugeLabel").textContent].filter(Boolean).join("\n");
+ try{await navigator.clipboard.writeText(txt);if(cs)cs.textContent="Copied";}
+ catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand("copy");if(cs)cs.textContent="Copied";}catch(_){if(cs)cs.textContent="Copy failed";}ta.remove();}
+});}
 if(FULL)display();else {
   const example=get("single-example");
   const label=()=>example.textContent=lang==="es"?"Probar una rebaja de $39 a $22":"Try a $39 → $22 sale";
