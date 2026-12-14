@@ -6,72 +6,94 @@
   <title>Offline Superbill &amp; Cancellation Fee Calculator — Private Practice</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f5;
       --surface: #ffffff;
+      --surface-alt: #f8faf9;
       --ink: #0f172a;
       --muted: #475569;
       --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --border: #cbd5e1;
-      --warn-bg: #fef3c7;
+      --accent-dark: #115e59;
+      --accent-soft: #e6f7f5;
+      --border: #d7e0de;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
       --warn-ink: #92400e;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #e8f5f3 0%, var(--bg) 48%);
       color: var(--ink);
-      line-height: 1.5;
-      padding: 24px;
+      line-height: 1.55;
+      padding: 28px 18px 48px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
     .notice {
       background: var(--warn-bg);
       color: var(--warn-ink);
-      border: 1px solid #f59e0b;
-      border-radius: 8px;
-      padding: 12px 16px;
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 13px 16px;
       font-size: 13px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    h1 { margin: 0 0 14px; font-size: 24px; letter-spacing: -0.02em; color: var(--ink); }
+    h2 { margin: 0 0 14px; font-size: 17px; letter-spacing: -0.01em; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
     input, select {
-      padding: 8px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 14px;
       color: var(--ink);
-      background: #fff;
+      background: var(--surface-alt);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     button {
-      padding: 9px 14px;
+      padding: 10px 16px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #fff;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
+    button:hover { background: var(--accent-dark); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     button.secondary { background: #fff; color: var(--accent); }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .totals { margin-top: 14px; display: grid; gap: 6px; max-width: 340px; margin-left: auto; font-size: 14px; }
-    .totals .grand { font-size: 18px; font-weight: 700; color: var(--accent); border-top: 2px solid var(--ink); padding-top: 6px; }
+    button.secondary:hover { background: var(--accent-soft); }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { color: var(--muted); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; background: var(--surface-alt); }
+    .totals { margin-top: 16px; display: grid; gap: 6px; max-width: 340px; margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .totals .grand { font-size: 19px; font-weight: 700; color: var(--accent); border-top: 2px solid var(--ink); padding-top: 8px; }
+    @media (prefers-reduced-motion: reduce) {
+      input, select, button { transition: none; }
+    }
     @media print {
       body { background: #fff; padding: 0; }
       .no-print { display: none !important; }
-      .card { border: none; padding: 0; }
+      .card { border: none; padding: 0; box-shadow: none; }
     }
   </style>
 </head>
