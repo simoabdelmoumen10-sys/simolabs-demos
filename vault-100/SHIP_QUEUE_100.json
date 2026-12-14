@@ -1,0 +1,704 @@
+{
+  "queue": [
+    {
+      "id": "DP-001",
+      "title": "Lash Extension Time & Fill Profit Calculator",
+      "price_usd": 12,
+      "zip": "DP-001-lash-extension-time-fill-profit-calculator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-002",
+      "title": "Nail Tech Gel & Acrylic Cost-Per-Set Estimator",
+      "price_usd": 12,
+      "zip": "DP-002-nail-tech-gel-acrylic-cost-per-set.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-003",
+      "title": "Hair Colorist Bowl & Gram Formula Margin Tracker",
+      "price_usd": 15,
+      "zip": "DP-003-hair-colorist-bowl-gram-margin-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-004",
+      "title": "MedSpa & Facial Package Tier Builder",
+      "price_usd": 19,
+      "zip": "DP-004-medspa-facial-package-tier-builder.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-005",
+      "title": "Salon Chair Rental vs Commission Split Analyzer",
+      "price_usd": 15,
+      "zip": "DP-005-salon-chair-rental-vs-commission-split.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-006",
+      "title": "Bridal Hair & Makeup Trial + Travel Quote Builder",
+      "price_usd": 19,
+      "zip": "DP-006-bridal-hair-makeup-trial-travel-quote.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-007",
+      "title": "Waxing & Sugaring Speed-Slot Revenue Planner",
+      "price_usd": 9,
+      "zip": "DP-007-waxing-sugaring-speed-slot-revenue-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-008",
+      "title": "Salon No-Show Deposit & Cancellation Fee Calculator",
+      "price_usd": 0,
+      "zip": "DP-008-salon-no-show-deposit-cancellation-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-009",
+      "title": "Backbar Retail Homecare Upsell Commission Tracker",
+      "price_usd": 12,
+      "zip": "DP-009-backbar-retail-homecare-upsell-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-010",
+      "title": "Beauty Studio VIP Membership & Monthly MRR Modeler",
+      "price_usd": 19,
+      "zip": "DP-010-beauty-studio-vip-membership-mrr-modeler.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-011",
+      "title": "Cycle-Synced Workout & Work Intensity Planner",
+      "price_usd": 12,
+      "zip": "DP-011-cycle-synced-workout-work-intensity-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-012",
+      "title": "Pilates, Barre & Class Pack Cost-Per-Drop-In Optimizer",
+      "price_usd": 9,
+      "zip": "DP-012-pilates-barre-class-pack-cost-optimizer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-013",
+      "title": "High-Protein Daily Macro & Grocery Prep Calculator",
+      "price_usd": 0,
+      "zip": "DP-013-high-protein-daily-macro-grocery-prep-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-014",
+      "title": "Skincare Active Rotation & Shelf-Life PAO Tracker",
+      "price_usd": 12,
+      "zip": "DP-014-skincare-active-rotation-pao-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-015",
+      "title": "Capsule Wardrobe Cost-Per-Wear & Closet Detox Calc",
+      "price_usd": 9,
+      "zip": "DP-015-capsule-wardrobe-cost-per-wear-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-016",
+      "title": "Hydration, Steps & Sleep Debt Recovery Planner",
+      "price_usd": 0,
+      "zip": "DP-016-hydration-steps-sleep-debt-recovery-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-017",
+      "title": "Soft-Life Sinking Funds & Treat-Yourself Budgeter",
+      "price_usd": 12,
+      "zip": "DP-017-soft-life-sinking-funds-treat-yourself-budgeter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-018",
+      "title": "Sunday Reset Time-Block & Chore Sprint Generator",
+      "price_usd": 9,
+      "zip": "DP-018-sunday-reset-time-block-chore-sprint.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-019",
+      "title": "Hair Growth Oiling, Trim & Wash-Day Cadence Planner",
+      "price_usd": 9,
+      "zip": "DP-019-hair-growth-oiling-trim-wash-cadence.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-020",
+      "title": "90-Day Glow-Up Habit Streak & Milestone Scorecard",
+      "price_usd": 15,
+      "zip": "DP-020-90-day-glow-up-habit-streak-scorecard.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-021",
+      "title": "Wedding Venue, Catering & Hidden Service-Fee Calc",
+      "price_usd": 19,
+      "zip": "DP-021-wedding-venue-catering-hidden-service-fee-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-022",
+      "title": "Bridal Guest List RSVP Yield & Plate-Count Forecaster",
+      "price_usd": 15,
+      "zip": "DP-022-bridal-guest-list-rsvp-yield-forecaster.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-023",
+      "title": "Wedding Seating Table & Dietary Headcount Planner",
+      "price_usd": 15,
+      "zip": "DP-023-wedding-seating-table-dietary-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-024",
+      "title": "Bachelorette Weekend Split-Cost & Kitty Calculator",
+      "price_usd": 12,
+      "zip": "DP-024-bachelorette-weekend-split-cost-kitty.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-025",
+      "title": "Wedding Floral Stem & Centerpiece Budget Estimator",
+      "price_usd": 19,
+      "zip": "DP-025-wedding-floral-stem-centerpiece-budget.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-026",
+      "title": "Champagne Toast & Open-Bar Bottle Calculator",
+      "price_usd": 12,
+      "zip": "DP-026-champagne-toast-open-bar-bottle-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-027",
+      "title": "Wedding Day-Of Hair, Makeup & Photo Timeline Builder",
+      "price_usd": 19,
+      "zip": "DP-027-wedding-day-of-hair-makeup-photo-timeline.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-028",
+      "title": "Wedding Vendor Tip & Gratuity Envelope Breakdown",
+      "price_usd": 9,
+      "zip": "DP-028-wedding-vendor-tip-gratuity-envelope-breakdown.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-029",
+      "title": "Bridal Shower Game, Mimosa Bar & Favor Budget Kit",
+      "price_usd": 12,
+      "zip": "DP-029-bridal-shower-game-mimosa-bar-favor-kit.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-030",
+      "title": "Post-Wedding Thank-You Card & Gift Registry Tracker",
+      "price_usd": 0,
+      "zip": "DP-030-post-wedding-thank-you-card-registry-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-031",
+      "title": "Ramadan Iftar & Suhoor Batch-Prep & Hosting Calc",
+      "price_usd": 15,
+      "zip": "DP-031-ramadan-iftar-suhoor-batch-prep-hosting-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-032",
+      "title": "Eid Eidiya Cash Envelope & Family Gift Planner",
+      "price_usd": 12,
+      "zip": "DP-032-eid-eidiya-cash-envelope-family-gift-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-033",
+      "title": "Christmas & Winter Holiday Gift Per-Person Cap Tracker",
+      "price_usd": 12,
+      "zip": "DP-033-christmas-winter-holiday-gift-per-person-cap.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-034",
+      "title": "Feast & Thanksgiving Portion-Per-Guest Calculator",
+      "price_usd": 9,
+      "zip": "DP-034-feast-thanksgiving-portion-per-guest-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-035",
+      "title": "Quincea\u00f1era & Sweet 16 Padrinos Sponsorship Ledger",
+      "price_usd": 19,
+      "zip": "DP-035-quinceanera-sweet-16-padrinos-sponsorship-ledger.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-036",
+      "title": "Baby Shower Diaper Raffle & Grazing Table Estimator",
+      "price_usd": 12,
+      "zip": "DP-036-baby-shower-diaper-raffle-grazing-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-037",
+      "title": "Kids Birthday Party Goodie-Bag & Per-Child Pricer",
+      "price_usd": 9,
+      "zip": "DP-037-kids-birthday-party-goodie-bag-per-child-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-038",
+      "title": "Mother's Day Brunch & Gift Basket Cost Builder",
+      "price_usd": 9,
+      "zip": "DP-038-mothers-day-brunch-gift-basket-cost-builder.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-039",
+      "title": "Galentine's Dinner & Floral Pop-Up Budgeter",
+      "price_usd": 12,
+      "zip": "DP-039-galentines-dinner-floral-popup-budgeter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-040",
+      "title": "New Year's Eve Appetizer, Mocktail & Countdown Kit",
+      "price_usd": 0,
+      "zip": "DP-040-new-years-eve-appetizer-mocktail-countdown-kit.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-041",
+      "title": "Kids Allowance, Save-Spend-Give & Chore Star Calc",
+      "price_usd": 9,
+      "zip": "DP-041-kids-allowance-save-spend-give-chore-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-042",
+      "title": "Back-to-School Uniform, Supplies & Tech Budgeter",
+      "price_usd": 12,
+      "zip": "DP-042-back-to-school-uniform-supplies-tech-budgeter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-043",
+      "title": "Family Weekly Meal-Prep & Cost-Per-Serving Planner",
+      "price_usd": 15,
+      "zip": "DP-043-family-weekly-meal-prep-cost-per-serving.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-044",
+      "title": "Newborn Feeding, Diaper Stockpile & Nursery Estimator",
+      "price_usd": 15,
+      "zip": "DP-044-newborn-feeding-diaper-stockpile-nursery-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-045",
+      "title": "Homeschool Annual Hours & Attendance Compliance Tracker",
+      "price_usd": 19,
+      "zip": "DP-045-homeschool-annual-hours-attendance-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-046",
+      "title": "After-School Sports, Music & Tutoring Budgeter",
+      "price_usd": 12,
+      "zip": "DP-046-after-school-sports-music-tutoring-budgeter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-047",
+      "title": "Screen-Time Earned Minutes & Reading Token Converter",
+      "price_usd": 0,
+      "zip": "DP-047-screen-time-earned-minutes-reading-token-converter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-048",
+      "title": "Family Road-Trip Fuel, Snack Stop & Hotel Split Calc",
+      "price_usd": 9,
+      "zip": "DP-048-family-road-trip-fuel-snack-hotel-split-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-049",
+      "title": "Summer Camp Week-by-Week Coverage & Sibling Planner",
+      "price_usd": 15,
+      "zip": "DP-049-summer-camp-week-by-week-coverage-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-050",
+      "title": "Teen First-Job Paycheck Savings & Goal Tracker",
+      "price_usd": 9,
+      "zip": "DP-050-teen-first-job-paycheck-savings-goal-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-051",
+      "title": "Custom Cake & Cupcake Tier + Delivery Miles Pricer",
+      "price_usd": 19,
+      "zip": "DP-051-custom-cake-cupcake-tier-delivery-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-052",
+      "title": "Candle Maker Wax Weight, Fragrance Load & Jar Calc",
+      "price_usd": 15,
+      "zip": "DP-052-candle-maker-wax-weight-fragrance-load-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-053",
+      "title": "Etsy Fee, Offsite Ads & Free-Shipping Margin Protector",
+      "price_usd": 15,
+      "zip": "DP-053-etsy-fee-offsite-ads-margin-protector.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-054",
+      "title": "Craft Fair & Pop-Up Booth Break-Even Units Calc",
+      "price_usd": 12,
+      "zip": "DP-054-craft-fair-popup-booth-break-even-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-055",
+      "title": "Handmade Jewelry Metal, Bead & Wholesale 2.5x/4x Pricer",
+      "price_usd": 15,
+      "zip": "DP-055-handmade-jewelry-metal-bead-wholesale-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-056",
+      "title": "Bouquet & Floral 3.5x Stem Markup + Labor Calculator",
+      "price_usd": 19,
+      "zip": "DP-056-bouquet-floral-3-5x-stem-markup-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-057",
+      "title": "Custom Embroidery Stitch-Count & Garment Estimator",
+      "price_usd": 15,
+      "zip": "DP-057-custom-embroidery-stitch-count-garment-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-058",
+      "title": "Sticker & Stationery Sheet Die-Cut Margin Calculator",
+      "price_usd": 9,
+      "zip": "DP-058-sticker-stationery-sheet-die-cut-margin-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-059",
+      "title": "Sourdough & Cottage Bakery Batch Flour-to-Loaf Calc",
+      "price_usd": 12,
+      "zip": "DP-059-sourdough-cottage-bakery-batch-flour-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-060",
+      "title": "Boutique Packaging, Mailer & Unboxing Cost Tracker",
+      "price_usd": 0,
+      "zip": "DP-060-boutique-packaging-mailer-unboxing-cost-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-061",
+      "title": "UGC Video Package, Usage Rights & Whitelisting Pricer",
+      "price_usd": 19,
+      "zip": "DP-061-ugc-video-package-usage-rights-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-062",
+      "title": "Brand Sponsorship CPM, Exclusivity & Bundle Rate Card",
+      "price_usd": 19,
+      "zip": "DP-062-brand-sponsorship-cpm-exclusivity-rate-card.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-063",
+      "title": "TikTok Shop Affiliate Commission & Sample ROI Calc",
+      "price_usd": 12,
+      "zip": "DP-063-tiktok-shop-affiliate-commission-sample-roi-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-064",
+      "title": "Digital Product Launch Funnel Reverse-Goal Calculator",
+      "price_usd": 15,
+      "zip": "DP-064-digital-product-launch-funnel-reverse-goal-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-065",
+      "title": "Pinterest Pin-to-Click Traffic & Storefront Modeler",
+      "price_usd": 12,
+      "zip": "DP-065-pinterest-pin-to-click-traffic-storefront-modeler.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-066",
+      "title": "Newsletter Sponsorship & Paid Substack Tier Estimator",
+      "price_usd": 15,
+      "zip": "DP-066-newsletter-sponsorship-paid-substack-tier-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-067",
+      "title": "Podcast Production Time & Mid-Roll Ad-Slot Pricer",
+      "price_usd": 15,
+      "zip": "DP-067-podcast-production-time-midroll-ad-slot-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-068",
+      "title": "Course vs Low-Ticket Template Pricing Ladder Simulator",
+      "price_usd": 19,
+      "zip": "DP-068-course-vs-low-ticket-template-pricing-ladder.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-069",
+      "title": "Short-Form Batch Filming Capacity & Edit Hours Planner",
+      "price_usd": 0,
+      "zip": "DP-069-short-form-batch-filming-capacity-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-070",
+      "title": "Creator Tax Reserve, Gear & Net Take-Home Calculator",
+      "price_usd": 15,
+      "zip": "DP-070-creator-tax-reserve-gear-net-take-home-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-071",
+      "title": "Freelance Minimum Effective Hourly & Day-Rate Calc",
+      "price_usd": 15,
+      "zip": "DP-071-freelance-minimum-effective-hourly-day-rate-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-072",
+      "title": "Fixed-Bid Scope Buffer & Revision Overage Estimator",
+      "price_usd": 19,
+      "zip": "DP-072-fixed-bid-scope-buffer-revision-overage-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-073",
+      "title": "Monthly Retainer Capacity & Utilization Ceiling Planner",
+      "price_usd": 19,
+      "zip": "DP-073-monthly-retainer-capacity-utilization-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-074",
+      "title": "Late-Invoice Interest Fee & Polite Escalation Builder",
+      "price_usd": 12,
+      "zip": "DP-074-late-invoice-interest-fee-escalation-builder.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-075",
+      "title": "Solo Quarterly Tax & Profit-First Bucket Splitter",
+      "price_usd": 19,
+      "zip": "DP-075-solo-quarterly-tax-profit-first-splitter.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-076",
+      "title": "Client Milestone Payment Schedule Generator",
+      "price_usd": 12,
+      "zip": "DP-076-client-milestone-payment-schedule-generator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-077",
+      "title": "Virtual Assistant Hourly Package & Rollover Tracker",
+      "price_usd": 12,
+      "zip": "DP-077-virtual-assistant-hourly-package-rollover-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-078",
+      "title": "Photography Mini-Session Slot & Gallery Upsell Calc",
+      "price_usd": 19,
+      "zip": "DP-078-photography-mini-session-slot-gallery-upsell-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-079",
+      "title": "Value-Based ROI Fee Anchor Proposal Calculator",
+      "price_usd": 15,
+      "zip": "DP-079-value-based-roi-fee-anchor-proposal-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-080",
+      "title": "Discovery Call Qualification & Scope Red-Flag Scorer",
+      "price_usd": 0,
+      "zip": "DP-080-discovery-call-qualification-scope-red-flag-scorer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-081",
+      "title": "Private Practice Caseload & Sliding-Scale Balancer",
+      "price_usd": 19,
+      "zip": "DP-081-private-practice-caseload-sliding-scale-balancer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-082",
+      "title": "Out-of-Network Superbill Client Reimbursement Estimator",
+      "price_usd": 15,
+      "zip": "DP-082-out-of-network-superbill-client-reimbursement-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-083",
+      "title": "Group Coaching Cohort Break-Even & VIP Modeler",
+      "price_usd": 19,
+      "zip": "DP-083-group-coaching-cohort-break-even-vip-modeler.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-084",
+      "title": "Personal Trainer 1-on-1 vs Semi-Private Profit Calc",
+      "price_usd": 15,
+      "zip": "DP-084-personal-trainer-1on1-vs-semi-private-profit-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-085",
+      "title": "Yoga & Wellness Retreat Per-Attendee Margin Pricer",
+      "price_usd": 29,
+      "zip": "DP-085-yoga-wellness-retreat-per-attendee-margin-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-086",
+      "title": "Nutritionist Check-In Time & Renewal LTV Tracker",
+      "price_usd": 15,
+      "zip": "DP-086-nutritionist-check-in-time-renewal-ltv-tracker.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-087",
+      "title": "Corporate Wellness Workshop Per-Seat & Flat-Fee Calc",
+      "price_usd": 19,
+      "zip": "DP-087-corporate-wellness-workshop-per-seat-flat-fee-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-088",
+      "title": "Practice Cancellation Window & Missed-Visit Impact Calc",
+      "price_usd": 0,
+      "zip": "DP-088-practice-cancellation-window-missed-visit-impact-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-089",
+      "title": "Care-Plan Multi-Visit Package & Compliance Estimator",
+      "price_usd": 19,
+      "zip": "DP-089-care-plan-multi-visit-package-compliance-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-090",
+      "title": "Clinician Annual CEU, Licensure Renewal & PTO Planner",
+      "price_usd": 12,
+      "zip": "DP-090-clinician-annual-ceu-licensure-renewal-pto-planner.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-091",
+      "title": "E-Commerce Break-Even ROAS, CPA & Margin Calculator",
+      "price_usd": 19,
+      "zip": "DP-091-ecommerce-break-even-roas-cpa-margin-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-092",
+      "title": "Payment Fee + Visa VAMP Dispute Ratio Safety Monitor",
+      "price_usd": 19,
+      "zip": "DP-092-payment-fee-visa-vamp-dispute-ratio-monitor.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-093",
+      "title": "Inventory Reorder Point, Safety Stock & Lead-Time Calc",
+      "price_usd": 15,
+      "zip": "DP-093-inventory-reorder-point-safety-stock-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-094",
+      "title": "Tiered AOV Bundle & Free-Shipping Threshold Optimizer",
+      "price_usd": 15,
+      "zip": "DP-094-tiered-aov-bundle-free-shipping-threshold-optimizer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-095",
+      "title": "Airbnb & Short-Term Rental Occupancy & Net Yield Calc",
+      "price_usd": 29,
+      "zip": "DP-095-airbnb-short-term-rental-occupancy-net-yield-calc.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-096",
+      "title": "Coffee Cart & Food Pop-Up Per-Serving Margin Estimator",
+      "price_usd": 15,
+      "zip": "DP-096-coffee-cart-food-popup-per-serving-margin-estimator.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-097",
+      "title": "Residential Cleaning Sq-Ft & Deep-Clean Crew Pricer",
+      "price_usd": 19,
+      "zip": "DP-097-residential-cleaning-sqft-deep-clean-crew-pricer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-098",
+      "title": "Pet Grooming & Dog-Walking Daily Route Optimizer",
+      "price_usd": 12,
+      "zip": "DP-098-pet-grooming-dog-walking-daily-route-optimizer.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-099",
+      "title": "Tutoring Center Seat Utilization & Tuition Forecaster",
+      "price_usd": 19,
+      "zip": "DP-099-tutoring-center-seat-utilization-tuition-forecaster.zip",
+      "status": "ready_to_upload"
+    },
+    {
+      "id": "DP-100",
+      "title": "Rental Property Cash-on-Cash Return & CapEx Analyzer",
+      "price_usd": 29,
+      "zip": "DP-100-rental-property-cash-on-cash-return-capex-analyzer.zip",
+      "status": "ready_to_upload"
+    }
+  ]
+}

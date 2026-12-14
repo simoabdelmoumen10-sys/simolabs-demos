@@ -263,6 +263,27 @@ html, body {
 .section-head h2 { font-size: 2rem; margin: 0 0 8px; }
 .section-head p { color: var(--text-muted); margin: 0; }
 .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.bundle-calc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+.bundle-calc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.bundle-calc-head h3 { margin: 4px 0 0; font-size: 1.35rem; }
+.bundle-calc-slider { min-width: 220px; flex: 0 1 300px; }
+.bundle-calc-slider label { display: block; font-size: 0.88rem; margin-bottom: 6px; }
+.bundle-calc-slider input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.bundle-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.bundle-rec { margin: 12px 0 0; font-size: 0.92rem; font-weight: 600; color: var(--accent); }
 .price-card {
   background: var(--surface);
   border: 1px solid var(--border);

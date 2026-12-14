@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelancer Invoice System V2 Pro — Offline Print &amp; Ledger Studio</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#1d4ed8; --danger:#b91c1c; --ok:#15803d; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:20px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    .toolbar { max-width:860px; margin:0 auto 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+    .btn { padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
+    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .sheet { max-width:860px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:32px; box-shadow:0 4px 18px rgba(15,23,42,.04); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+    label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    input, select, textarea { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit; color:var(--ink); }
+    table { width:100%; border-collapse:collapse; margin:16px 0; }
+    th, td { padding:8px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
+    th { font-size:11px; text-transform:uppercase; color:var(--muted); background:#f1f5f9; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .totals { max-width:340px; margin-left:auto; }
+    .totals-row { display:flex; justify-content:space-between; padding:6px 0; font-size:14px; }
+    .totals-row.grand { font-size:18px; font-weight:800; border-top:2px solid var(--ink); margin-top:6px; padding-top:10px; }
+    .status-pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .status-due { background:#dbeafe; color:var(--accent); }
+    .status-overdue { background:#fee2e2; color:var(--danger); }
+    @media print {
+      body { background:#fff; padding:0; }
+      .toolbar, .no-print { display:none !important; }
+      .sheet { border:none; box-shadow:none; padding:0; }
+      input, select, textarea { border:none; padding:2px 0; background:transparent; }
+      tr { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print" role="region" aria-label="Invoice actions">
+    <div><strong>Freelancer Invoice System V2 Pro</strong> <span id="statusPill" class="status-pill status-due">DUE</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" type="button" id="addRowBtn">+ Add Line Item</button>
+      <button class="btn" type="button" id="exportJsonBtn">Export JSON</button>
+      <button class="btn" type="button" id="exportCsvBtn">Export CSV</button>
+      <button class="btn btn-primary" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <div class="grid4">
+      <div><label for="invNum">Invoice #</label><input id="invNum" value="001" /></div>
+      <div><label for="invDate">Invoice Date</label><input id="invDate" type="date" value="2026-07-20" /></div>
+      <div><label for="dueDate">Due Date</label><input id="dueDate" type="date" value="2026-08-20" /></div>
+      <div>
+        <label for="currency">Currency</label>
+        <select id="currency">
+          <option value="USD" selected>USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="MXN">MXN (MX$)</option>
+          <option value="CAD">CAD (CA$)</option>
+          <option value="AUD">AUD (A$)</option>
+          <option value="MAD">MAD</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label for="compName">From (Your Business)</label>
+        <input id="compName" value="Your Studio LLC" />
+        <input id="compEmail" value="billing@yourstudio.example" style="margin-top:6px" aria-label="Company email" />
+        <input id="compTaxId" value="Tax ID: 12-3456789" style="margin-top:6px" aria-label="Company tax ID" />
+      </div>
+      <div>
+        <label for="clientName">Bill To (Client)</label>
+        <input id="clientName" value="Acme Corp" />
+        <input id="clientEmail" value="accounts@acme.example" style="margin-top:6px" aria-label="Client email" />
+        <input id="clientAddr" value="123 Business Ave, City, ST 12345" style="margin-top:6px" aria-label="Client address" />
+      </div>
+    </div>
+
+    <table aria-label="Invoice line items">
+      <thead>
+        <tr>
+          <th style="width:48%">Description</th>
+          <th class="num" style="width:12%">Qty</th>
+          <th class="num" style="width:18%">Unit Price</th>
+          <th class="num" style="width:16%">Amount</th>
+          <th class="no-print" style="width:6%"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+
+    <div class="grid4 no-print">
+      <div><label for="discountPct">Discount (%)</label><input id="discountPct" type="number" min="0" max="100" step="0.5" value="0" /></div>
+      <div><label for="taxRate">Tax / VAT (%)</label><input id="taxRate" type="number" min="0" max="100" step="0.5" value="0" /></div>
+      <div><label for="lateFeePct">Overdue Late Fee (%)</label><input id="lateFeePct" type="number" min="0" max="50" step="0.5" value="0" /></div>
+      <div><label for="terms">Payment Terms</label><input id="terms" value="Net 30 — Bank Transfer" /></div>
+    </div>
+
+    <div class="totals" aria-live="polite">
+      <div class="totals-row"><span>Subtotal</span><strong id="outSubtotal">$0.00</strong></div>
+      <div class="totals-row"><span>Discount</span><span id="outDiscount">-$0.00</span></div>
+      <div class="totals-row"><span>Tax</span><span id="outTax">$0.00</span></div>
+      <div class="totals-row"><span>Late Fee</span><span id="outLateFee">$0.00</span></div>
+      <div class="totals-row grand"><span>Total Due</span><span id="outTotal">$0.00</span></div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <label for="notes">Payment Instructions &amp; Notes</label>
+      <textarea id="notes" rows="2">Thank you for your business! Please reference the invoice number with your payment.</textarea>
+    </div>
+  </main>
+
+  <script>
+    const SYMBOLS = { USD: "$", EUR: "€", GBP: "£", MXN: "MX$", CAD: "CA$", AUD: "A$", MAD: "MAD " };
+    let items = [
+      { description: "Web Design — 5 Pages", quantity: 1, unitPrice: 1500 },
+      { description: "Revisions & QA Polish", quantity: 1, unitPrice: 500 },
+      { description: "Deployment & Handoff", quantity: 1, unitPrice: 120 },
+    ];
+    const fmt = (n) => `${SYMBOLS[document.getElementById("currency").value] || "$"}${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    function compute() {
+      const subtotal = items.reduce((acc, it) => acc + Math.max(0, Number(it.quantity) || 0) * Math.max(0, Number(it.unitPrice) || 0), 0);
+      const discPct = Math.min(100, Math.max(0, Number(document.getElementById("discountPct").value) || 0));
+      const taxPct = Math.min(100, Math.max(0, Number(document.getElementById("taxRate").value) || 0));
+      const latePct = Math.max(0, Number(document.getElementById("lateFeePct").value) || 0);
+      const discount = subtotal * (discPct / 100);
+      const taxable = Math.max(0, subtotal - discount);
+      const tax = taxable * (taxPct / 100);
+      const dueStr = document.getElementById("dueDate").value;
+      const isOverdue = Boolean(dueStr && new Date().toISOString().slice(0, 10) > dueStr);
+      const lateFee = isOverdue ? (taxable + tax) * (latePct / 100) : 0;
+      const total = taxable + tax + lateFee;
+
+      document.getElementById("outSubtotal").textContent = fmt(subtotal);
+      document.getElementById("outDiscount").textContent = `-${fmt(discount)}`;
+      document.getElementById("outTax").textContent = fmt(tax);
+      document.getElementById("outLateFee").textContent = fmt(lateFee);
+      document.getElementById("outTotal").textContent = fmt(total);
+      const pill = document.getElementById("statusPill");
+      pill.textContent = isOverdue ? "OVERDUE" : "DUE";
+      pill.className = `status-pill ${isOverdue ? "status-overdue" : "status-due"}`;
+      return { subtotal, discount, tax, lateFee, total, isOverdue };
+    }
+
+    function renderRows() {
+      const tbody = document.getElementById("itemsBody");
+      tbody.innerHTML = "";
+      items.forEach((it, idx) => {
+        const tr = document.createElement("tr");
+        const amt = (Number(it.quantity) || 0) * (Number(it.unitPrice) || 0);
+        tr.innerHTML = `
+          <td><input value="${String(it.description).replace(/"/g, "&quot;")}" data-f="description" data-i="${idx}" aria-label="Line item description" /></td>
+          <td><input class="num" type="number" min="0" step="0.5" value="${it.quantity}" data-f="quantity" data-i="${idx}" aria-label="Quantity" /></td>
+          <td><input class="num" type="number" min="0" step="1" value="${it.unitPrice}" data-f="unitPrice" data-i="${idx}" aria-label="Unit price" /></td>
+          <td class="num">${fmt(amt)}</td>
+          <td class="no-print"><button class="btn" type="button" data-del="${idx}" aria-label="Remove line item">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      compute();
+    }
+
+    document.getElementById("itemsBody").addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.i);
+      const field = e.target.dataset.f;
+      if (!Number.isNaN(idx) && field) {
+        items[idx][field] = field === "description" ? e.target.value : Number(e.target.value) || 0;
+        e.target.closest("tr").children[3].textContent = fmt(items[idx].quantity * items[idx].unitPrice);
+        compute();
+      }
+    });
+    document.getElementById("itemsBody").addEventListener("click", (e) => {
+      if (e.target.dataset.del !== undefined && items.length > 1) {
+        items.splice(Number(e.target.dataset.del), 1);
+        renderRows();
+      }
+    });
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      items.push({ description: "New Service Line", quantity: 1, unitPrice: 100 });
+      renderRows();
+    });
+    ["currency", "discountPct", "taxRate", "lateFeePct", "dueDate"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", renderRows)
+    );
+
+    function download(name, text, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const c = compute();
+      const data = {
+        invoice: {
+          invoiceNumber: document.getElementById("invNum").value,
+          invoiceDate: document.getElementById("invDate").value,
+          dueDate: document.getElementById("dueDate").value,
+          currency: document.getElementById("currency").value,
+          yourCompany: { name: document.getElementById("compName").value, email: document.getElementById("compEmail").value, taxId: document.getElementById("compTaxId").value },
+          billTo: { clientName: document.getElementById("clientName").value, clientEmail: document.getElementById("clientEmail").value, clientAddress: document.getElementById("clientAddr").value },
+          lineItems: items,
+          subtotal: c.subtotal,
+          taxRate: Number(document.getElementById("taxRate").value) || 0,
+          tax: c.tax,
+          lateFee: c.lateFee,
+          total: c.total,
+          notes: document.getElementById("notes").value,
+        },
+      };
+      download(`invoice-${data.invoice.invoiceNumber}.json`, JSON.stringify(data, null, 2), "application/json");
+    });
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const c = compute();
+      const rows = [
+        ["invoice_number", "client_name", "currency", "subtotal", "discount", "tax", "late_fee", "total_due"],
+        [document.getElementById("invNum").value, document.getElementById("clientName").value, document.getElementById("currency").value, c.subtotal.toFixed(2), c.discount.toFixed(2), c.tax.toFixed(2), c.lateFee.toFixed(2), c.total.toFixed(2)],
+      ];
+      download(`invoice-${document.getElementById("invNum").value}.csv`, rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
+    });
+
+    renderRows();
+  </script>
+</body>
+</html>

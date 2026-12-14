@@ -4,6 +4,7 @@ const state = {
   category: "All",
   search: "",
   priceTier: "all",
+  sortBy: "featured",
   theme: localStorage.getItem("sl100_theme") || "editorial-ivory",
   activeProduct: null,
   lastTrigger: null,
@@ -14,9 +15,14 @@ const els = {
   themeBtns: document.querySelectorAll("[data-theme-btn]"),
   searchInput: document.getElementById("searchInput"),
   priceFilter: document.getElementById("priceFilter"),
+  sortFilter: document.getElementById("sortFilter"),
   categoryPills: document.getElementById("categoryPills"),
   resultsCount: document.getElementById("resultsCount"),
   catalogGrid: document.getElementById("catalogGrid"),
+  bundleToolCount: document.getElementById("bundleToolCount"),
+  bundleCountLabel: document.getElementById("bundleCountLabel"),
+  bundleCalcMetrics: document.getElementById("bundleCalcMetrics"),
+  bundleCalcRec: document.getElementById("bundleCalcRec"),
   modal: document.getElementById("toolModal"),
   closeModalBtn: document.getElementById("closeModalBtn"),
   modalMeta: document.getElementById("modalMeta"),
@@ -40,7 +46,9 @@ function applyTheme(theme) {
   els.html.setAttribute("data-theme", theme);
   localStorage.setItem("sl100_theme", theme);
   els.themeBtns.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.themeBtn === theme);
+    const isActive = btn.dataset.themeBtn === theme;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
   });
 }
 
@@ -59,6 +67,8 @@ function renderPills() {
     const count = cat === "All" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === cat).length;
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(state.category === cat));
     btn.className = `pill ${state.category === cat ? "active" : ""}`;
     btn.textContent = `${cat} (${count})`;
     btn.addEventListener("click", () => {
@@ -92,6 +102,14 @@ function renderCatalog() {
       p.hook.toLowerCase().includes(q);
     return matchCat && matchPrice && matchQ;
   });
+
+  if (state.sortBy === "price-asc") {
+    filtered.sort((a, b) => a.priceUsd - b.priceUsd || a.id.localeCompare(b.id));
+  } else if (state.sortBy === "price-desc") {
+    filtered.sort((a, b) => b.priceUsd - a.priceUsd || a.id.localeCompare(b.id));
+  } else if (state.sortBy === "title-asc") {
+    filtered.sort((a, b) => a.title.localeCompare(b.title));
+  }
 
   els.resultsCount.textContent = `Showing ${filtered.length} of ${PRODUCTS.length} digital products`;
   els.catalogGrid.innerHTML = "";
@@ -249,9 +267,19 @@ function openModal(product, triggerEl = null) {
   updateOutput();
   els.modal.hidden = false;
 
-  const inquiry = document.getElementById("modalProductInquiry");
-  const subject = encodeURIComponent(`SimoLabs purchase inquiry — ${product.id} — ${product.title}`);
-  inquiry.href = `mailto:support@simolabs.studio?subject=${subject}`;
+  if (els.whatsappShareBtn && els.whatsappShareBtn.parentElement) {
+    let buyBtn = document.getElementById("modalBuyBtn");
+    if (!buyBtn) {
+      buyBtn = document.createElement("a");
+      buyBtn.id = "modalBuyBtn";
+      buyBtn.className = "btn btn-primary";
+      buyBtn.target = "_blank";
+      buyBtn.rel = "noopener noreferrer";
+      buyBtn.href = "https://aitoolsos.gumroad.com";
+      els.whatsappShareBtn.parentElement.appendChild(buyBtn);
+    }
+    buyBtn.textContent = `Get Full Standalone ZIP / Buy (${product.priceLabel})`;
+  }
 
   const url = new URL(window.location.href);
   url.searchParams.set("tool", product.id);
@@ -271,6 +299,35 @@ function closeModal() {
   state.activeProduct = null;
 }
 
+function updateBundleCalculator() {
+  if (!els.bundleToolCount || !els.bundleCalcMetrics || !els.bundleCalcRec) return;
+  const count = Math.max(1, Math.min(PRODUCTS.length, Number(els.bundleToolCount.value) || 15));
+  els.bundleCountLabel.textContent = String(count);
+
+  const avgPrice = PRODUCTS.reduce((sum, p) => sum + Number(p.priceUsd || 0), 0) / PRODUCTS.length;
+  const retailEst = Math.round(count * avgPrice);
+  const nichePackCost = Math.ceil(count / 10) * 29;
+  const vaultCost = 99;
+  const bestOptionCost = Math.min(retailEst, nichePackCost, vaultCost);
+  const savingsVsRetail = Math.max(0, retailEst - bestOptionCost);
+  const savingsPct = retailEst > 0 ? Math.round((savingsVsRetail / retailEst) * 100) : 0;
+
+  let recommendation = `Individual tools (~$${retailEst}) are cheapest for ${count} tool(s).`;
+  if (vaultCost <= nichePackCost && vaultCost < retailEst) {
+    recommendation = `Best Deal: Sovereign 100 Master Vault ($99) — save $${retailEst - vaultCost} (${Math.round(((retailEst - vaultCost) / retailEst) * 100)}% off individual pricing) and unlock all 100 tools.`;
+  } else if (nichePackCost < retailEst) {
+    recommendation = `Best Deal: ${Math.ceil(count / 10)} Niche 10-Pack(s) ($${nichePackCost}) — save $${retailEst - nichePackCost} vs individual pricing.`;
+  }
+
+  els.bundleCalcMetrics.innerHTML = `
+    <div class="metric-tile"><span class="metric-label">Avg Individual Retail (${count})</span><span class="metric-val">$${retailEst.toLocaleString("en-US")}</span></div>
+    <div class="metric-tile"><span class="metric-label">Niche 10-Packs ($29 ea)</span><span class="metric-val">$${nichePackCost}</span></div>
+    <div class="metric-tile"><span class="metric-label">Master Vault (All 100)</span><span class="metric-val">$99</span></div>
+    <div class="metric-tile"><span class="metric-label">You Save Up To</span><span class="metric-val">$${savingsVsRetail.toLocaleString("en-US")} (${savingsPct}%)</span></div>
+  `;
+  els.bundleCalcRec.textContent = recommendation;
+}
+
 els.themeBtns.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeBtn)));
 els.searchInput.addEventListener("input", (e) => {
   state.search = e.target.value;
@@ -280,14 +337,48 @@ els.priceFilter.addEventListener("change", (e) => {
   state.priceTier = e.target.value;
   renderCatalog();
 });
+if (els.sortFilter) {
+  els.sortFilter.addEventListener("change", (e) => {
+    state.sortBy = e.target.value;
+    renderCatalog();
+  });
+}
+if (els.bundleToolCount) {
+  els.bundleToolCount.addEventListener("input", updateBundleCalculator);
+}
 els.closeModalBtn.addEventListener("click", closeModal);
 els.modal.addEventListener("click", (e) => { if (e.target === els.modal) closeModal(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !els.modal.hidden) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !els.modal.hidden) {
+    closeModal();
+    return;
+  }
+  if (e.key === "/" && els.modal.hidden && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    els.searchInput.focus();
+    return;
+  }
+  if (e.key === "Tab" && !els.modal.hidden) {
+    const focusables = [...els.modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+    if (focusables.length > 0) {
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+});
 els.printCardBtn.addEventListener("click", () => window.print());
 
 applyTheme(state.theme);
 renderPills();
 renderCatalog();
+updateBundleCalculator();
 
 const initialToolId = new URLSearchParams(window.location.search).get("tool");
 if (initialToolId) {

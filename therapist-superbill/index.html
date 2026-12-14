@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Superbill &amp; Cancellation Fee Calculator — Private Practice</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --border: #cbd5e1;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    .notice {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      padding: 9px 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #fff; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .totals { margin-top: 14px; display: grid; gap: 6px; max-width: 340px; margin-left: auto; font-size: 14px; }
+    .totals .grand { font-size: 18px; font-weight: 700; color: var(--accent); border-top: 2px solid var(--ink); padding-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="notice no-print">
+      <strong>HIPAA &amp; Privacy Notice:</strong> This calculator runs 100% offline in your browser with zero external network calls, zero telemetry, and zero cloud storage. Do not store unencrypted PHI in shared browser bookmarks.
+    </div>
+
+    <div class="card no-print">
+      <h1>Superbill &amp; Cancellation Fee Calculator</h1>
+      <div class="grid">
+        <label>Practice / Clinician Name <input id="providerName" value="Jane Doe, LCSW" /></label>
+        <label>NPI / License # <input id="providerNpi" value="NPI 1234567890" /></label>
+        <label>Client Initials / ID <input id="clientName" value="Client A.B." /></label>
+        <label>Service Date <input id="serviceDate" type="date" /></label>
+        <label>CPT Code
+          <select id="cptCode">
+            <option value="90791|200">90791 — Psychiatric Diagnostic Eval ($200)</option>
+            <option value="90834|150">90834 — Psychotherapy 45 min ($150)</option>
+            <option value="90837|185" selected>90837 — Psychotherapy 60 min ($185)</option>
+            <option value="90847|195">90847 — Family Psychotherapy w/ Client ($195)</option>
+            <option value="99404|85">99404 — Preventive Counseling / Late Cancel ($85)</option>
+          </select>
+        </label>
+        <label>Standard Fee ($) <input id="sessionFee" type="number" min="0" step="1" value="185" /></label>
+        <label>Sliding-Scale Discount (%) <input id="discountPct" type="number" min="0" max="100" step="1" value="0" /></label>
+        <label>Cancellation / No-Show Fee ($) <input id="cancelFee" type="number" min="0" step="1" value="0" /></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="addLineBtn">Add Line Item</button>
+        <button type="button" class="secondary" id="printBtn">Print / Save PDF</button>
+        <button type="button" class="secondary" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="card" id="superbillSheet">
+      <h2>Out-of-Network Superbill</h2>
+      <div class="grid">
+        <div><strong>Provider:</strong> <span id="outProvider">Jane Doe, LCSW</span></div>
+        <div><strong>Credentials:</strong> <span id="outNpi">NPI 1234567890</span></div>
+        <div><strong>Client:</strong> <span id="outClient">Client A.B.</span></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>CPT</th><th>Description</th><th>Fee</th><th>Discount</th><th>Net</th></tr>
+        </thead>
+        <tbody id="lineItems"></tbody>
+      </table>
+      <div class="totals">
+        <div>Session Subtotal: <strong id="subTotal">$0.00</strong></div>
+        <div>Cancellation / No-Show Fee: <strong id="cancelTotal">$0.00</strong></div>
+        <div class="grand">Total Due / Paid: <span id="grandTotal">$0.00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = { lines: [] };
+      const el = (id) => document.getElementById(id);
+      const today = new Date().toISOString().slice(0, 10);
+      el("serviceDate").value = today;
+
+      el("cptCode").addEventListener("change", () => {
+        const [, fee] = el("cptCode").value.split("|");
+        el("sessionFee").value = fee;
+      });
+
+      function money(n) { return "$" + Number(n || 0).toFixed(2); }
+
+      function render() {
+        el("outProvider").textContent = el("providerName").value || "—";
+        el("outNpi").textContent = el("providerNpi").value || "—";
+        el("outClient").textContent = el("clientName").value || "—";
+        const tbody = el("lineItems");
+        tbody.innerHTML = "";
+        let sub = 0;
+        for (const item of state.lines) {
+          sub += item.net;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${item.date}</td><td>${item.cpt}</td><td>${item.desc}</td><td>${money(item.fee)}</td><td>-${money(item.disc)}</td><td>${money(item.net)}</td>`;
+          tbody.appendChild(tr);
+        }
+        const cancel = Math.max(0, Number(el("cancelFee").value || 0));
+        el("subTotal").textContent = money(sub);
+        el("cancelTotal").textContent = money(cancel);
+        el("grandTotal").textContent = money(sub + cancel);
+      }
+
+      el("addLineBtn").addEventListener("click", () => {
+        const [cpt] = el("cptCode").value.split("|");
+        const desc = el("cptCode").selectedOptions[0].text.split("—")[1]?.trim() || cpt;
+        const fee = Math.max(0, Number(el("sessionFee").value || 0));
+        const pct = Math.min(100, Math.max(0, Number(el("discountPct").value || 0)));
+        const disc = +(fee * (pct / 100)).toFixed(2);
+        const net = +(fee - disc).toFixed(2);
+        state.lines.push({ date: el("serviceDate").value || today, cpt, desc, fee, disc, net });
+        render();
+      });
+
+      ["providerName", "providerNpi", "clientName", "cancelFee"].forEach((id) => {
+        el(id).addEventListener("input", render);
+      });
+      el("printBtn").addEventListener("click", () => window.print());
+      el("resetBtn").addEventListener("click", () => { state.lines = []; el("cancelFee").value = "0"; render(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
