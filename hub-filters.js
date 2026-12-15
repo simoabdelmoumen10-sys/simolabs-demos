@@ -5,7 +5,7 @@
   const labels = [['All','Todo'],['Pricing','Precios'],['Operations','Operaciones'],['Creative','Creatividad'],['Planning','Planes']];
   const groups = {
     'market-rebook/':1,'brow-price-check/':1,'beauty-pro/':1,'discount-check/':1,'ad-spend-check/':1,
-    'chargeback/':2,'chargeback-proof/':2,'freight-roi/':2,'whatsapp-alerts/':2,'contract-studio/':2,'compliance-audit/':2,'stockout-check/':2,
+    'chargeback/':2,'chargeback-proof/':2,'whatsapp-alerts/':2,'contract-studio/':2,'compliance-audit/':2,'stockout-check/':2,
     'designtoken/':3,'bloom-fete/':3,'vault-100/':3,'freelancer/':4,'2027-planner/':4,'wealth-os/':4
   };
   const translation = [
@@ -22,7 +22,7 @@
   ];
   const titles = {
     'chargeback/':'Simulador de disputas', 'chargeback-proof/':'Pruebas para disputas',
-    'freight-roi/':'Costos de gestión de carga', 'discount-check/':'Revisión de precios',
+    'discount-check/':'Revisión de precios',
     'ad-spend-check/':'Gasto en publicidad', 'contract-studio/':'Estudio de contratos',
     'stockout-check/':'Control de existencias', 'whatsapp-alerts/':'Avisos por WhatsApp',
     'compliance-audit/':'Lista de privacidad', 'storefront/':'Tienda SimoLabs'

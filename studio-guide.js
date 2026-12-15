@@ -3,7 +3,6 @@
   const paths = [
     ['discount-check/', 'Pricing', 'Precios', 'How much margin survives a discount?', '¿Qué margen queda tras un descuento?', 'A $22 sale with $18 in costs leaves $4 before other expenses.', 'Una venta de $22 con costos de $18 deja $4 antes de otros gastos.', 'Batch edition', 'Edición por lotes', 'https://payhip.com/b/TyV7b', 49],
     ['chargeback-proof/', 'Disputes', 'Disputas', 'What evidence is missing?', '¿Qué pruebas faltan?', 'Start with a sample dispute. Compare the order, delivery and refund dates.', 'Compara las fechas del pedido, la entrega y el reembolso en una disputa ficticia.', 'Defense Desk', 'Panel de defensa', 'https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a', 49],
-    ['freight-roi/', 'Freight', 'Carga', 'How long does manual entry take?', '¿Cuánto tarda la captura manual?', '600 invoices at four minutes each take 40 hours. Test your own assumptions before considering a pilot.', '600 facturas a cuatro minutos cada una requieren 40 horas. Comprueba tus supuestos antes del piloto.', 'Pilot details', 'Detalles del piloto', 'freight-roi/#pilot', 1500]
   ];
   const panel = document.createElement('section');
   panel.className = 'sl-guide';

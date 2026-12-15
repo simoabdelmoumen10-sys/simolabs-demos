@@ -15,7 +15,6 @@ Back the next batch of demos and get the Excel companion kit when it ships.
 |---|---|---|
 | Discount Calculator | Will this price cut still clear your margin floor? Includes sensitivity table + CSV batch preflight. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/discount-check/ |
 | Chargeback Defense | What evidence does this dispute actually have? Sample Visa VAMP ratio + per-reason evidence checklist. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/chargeback/ |
-| Freight ROI | What do manual BOL / pedimento / invoice entry really cost per month? Sliders + 12-month payback chart. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/freight-roi/ |
 | 2027 Planner | Energy-based bilingual planning + cashflow tracker, focus timer, printable pages. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/2027-planner/ |
 | Beauty-Pro | Salon service margins with presets + printable client consent forms. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/beauty-pro/ |
 | Storefront | The full SimoLabs catalog hub. | https://simoabdelmoumen10-sys.github.io/simolabs-demos/storefront/ |
@@ -28,7 +27,6 @@ Back the next batch of demos and get the Excel companion kit when it ships.
 | Chargeback Defense Desk (W28, templates EN/ES/FR + VAMP tracker) | $49 | https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a |
 | Failed-Payment Webhook Sprint (H10) | $125 | https://buy.stripe.com/3cIcN71xg91N3TIepr9bO0b |
 | Done-With-You Pilot (H9, 14-day dispute + VAMP audit) | $490 | https://buy.stripe.com/14AaEZdfY3Ht61Q9579bO0c |
-| Freight Document Pilot (RB-05, 14-day extraction pilot) | $1,500 | https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e |
 | Legal Contract Studio (RB-03) | $49 | https://buy.stripe.com/3cIeVf6RA3Ht61Q9579bO0g |
 | 2027 Planner (Payhip, live) | $19 | https://payhip.com/b/K1k5v |
 | Discount batch edition (Payhip, CSV preflight) | $49 | https://payhip.com/buy?s=1&cart_links%5B%5D=TyV7b&qty%5BTyV7b%5D=1 |

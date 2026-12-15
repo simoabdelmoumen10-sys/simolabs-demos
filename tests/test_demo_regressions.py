@@ -51,17 +51,15 @@ class DemoRegressions(unittest.TestCase):
                     expect(page.locator('header a[href="storefront/"]')).to_have_text("Ver tienda")
                     expect(page.locator("header a").last).to_have_text("Catálogo Gumroad")
                     page.get_by_role("button", name="Operaciones", exact=True).click()
-                    self.assertEqual(page.locator("article:visible").count(), 7)
+                    self.assertEqual(page.locator("article:visible").count(), 6)
                     page.get_by_role("button", name="Todo", exact=True).click()
-                    self.assertEqual(page.locator("article:visible").count(), 19)
+                    self.assertEqual(page.locator("article:visible").count(), 18)
                 else:
                     page.locator("header").get_by_role("button", name="ES", exact=True).click()
                 expect(guide).to_have_attribute("lang", "es")
                 guide.get_by_text("Disputas", exact=True).click()
                 expect(guide.locator(".sl-links a").last).to_have_attribute(
                     "href", "https://buy.stripe.com/8x28wR5Nw1zl89Ya9b9bO0a")
-                guide.get_by_text("Carga", exact=True).click()
-                self.assertTrue(guide.locator(".sl-links a").last.get_attribute("href").endswith("freight-roi/#pilot"))
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 guide.get_by_text("Precios", exact=True).click()
                 guide.locator(".sl-links a").first.click()
@@ -96,40 +94,6 @@ class DemoRegressions(unittest.TestCase):
                 rows = list(csv.reader(f))
             self.assertIn("'=2+3", rows[-1])
             self.assertEqual(len(rows[-1]), len(rows[0]))
-
-    def test_freight_pilot_estimates(self):
-        for width in (320, 1280):
-            with self.subTest(width=width):
-                page = self.page(width, 800)
-                self.assertEqual(page.goto(self.base + "/freight-roi/").status, 200)
-                self.assertEqual(page.inner_text("#kpiMonthly"), "$8,515.20")
-                page.fill("#errRate", "0")
-                page.fill("#autoPct", "0")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "-$510")
-                self.assertEqual(page.inner_text("#ctaNet"), "-$7,620/yr")
-                self.assertEqual(page.inner_text("#kpiPayback"), "No payback")
-                page.fill("#errRate", "0.5")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "$0")
-                self.assertEqual(page.inner_text("#kpiPayback"), "No payback")
-                page.fill("#autoPct", "100")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "$5,040")
-                self.assertEqual(page.inner_text("#kpiPayback"), "9 days")
-                page.fill("#hourly", "0.00001")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "< $0.01")
-                page.fill("#hourly", "28")
-                page.fill("#autoPct", "101")
-                self.assertEqual(page.inner_text("#ctaNet"), "—")
-                page.fill("#autoPct", "")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "—")
-                page.fill("#autoPct", "5")
-                self.assertEqual(page.inner_text("#kpiMonthly"), "$252")
-                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-                stripe = "https://buy.stripe.com/4gMbJ31xgem761Q1CF9bO0e"
-                links = page.locator('a[href*="buy.stripe.com"]')
-                self.assertEqual(links.count(), 2)
-                self.assertEqual([a.get_attribute("href") for a in links.all()], [stripe, stripe])
-                expect(page.locator('#pilot a')).to_be_visible()
-                expect(page.locator('#executive-summary a')).to_be_hidden()
 
     def test_brow_price_check_from_demo_hub(self):
         for width, height in [(320, 750), (1280, 800)]:
