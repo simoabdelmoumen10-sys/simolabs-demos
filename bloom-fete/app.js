@@ -65,7 +65,12 @@ function renderCatalog() {
 
   els.catalogGrid.innerHTML = "";
   if (filtered.length === 0) {
-    els.catalogGrid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No tools match "${state.search}". Try another keyword.</p>`;
+    const empty = document.createElement("p");
+    empty.style.gridColumn = "1 / -1";
+    empty.style.textAlign = "center";
+    empty.style.color = "var(--text-muted)";
+    empty.textContent = `No tools match "${state.search}". Try another keyword.`;
+    els.catalogGrid.appendChild(empty);
     return;
   }
 
