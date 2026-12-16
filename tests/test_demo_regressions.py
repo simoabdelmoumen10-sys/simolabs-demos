@@ -240,6 +240,21 @@ class DemoRegressions(unittest.TestCase):
                 )
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
+    def test_bloom_fete_search_renders_user_input_as_text(self):
+        query = '<img src=x onerror="window.__injected=1">'
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                page = self.page(width, 844)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                self.assertEqual(page.goto(self.base + "/bloom-fete/").status, 200)
+                page.locator("#searchInput").fill(query)
+                empty = page.locator("#catalogGrid > p")
+                expect(empty).to_contain_text(query)
+                self.assertEqual(page.locator("#catalogGrid img").count(), 0)
+                self.assertEqual(page.evaluate("window.__injected || 0"), 0)
+                self.assertEqual(errors, [])
+
     def test_bloom_fete_studio_from_demo_hub(self):
         for width, height in [(390, 844), (1280, 800)]:
             with self.subTest(width=width):
